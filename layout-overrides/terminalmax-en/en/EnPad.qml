@@ -99,7 +99,7 @@ KeyPad {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 0
                 ShiftKey { width: pad.u }
-                ModifierKey { width: pad.u }
+                CtrlAltKey { width: pad.u }
                 Repeater {
                     model: pad.row3
                     CharKey {
@@ -260,8 +260,8 @@ KeyPad {
                     overridePressArea: true
                     onPressed: { Feedback.keyPressed(); pad.page = "SYM"; }
                 }
-                ModifierKey { width: pad.u }
-                ModifierKey { modifier: "alt"; width: pad.u }
+                CtrlAltKey { width: pad.u }
+                CtrlAltKey { modifier: "alt"; width: pad.u }
                 SequenceKey { label: "Esc"; width: pad.u }
                 InsertKey { label: "Tab"; submitText: "\t"; width: pad.u }
                 TerminalModeKey { width: pad.u }

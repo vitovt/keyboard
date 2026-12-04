@@ -2,7 +2,7 @@ module keys
 CharKey 1.0 CharKey.qml
 ActionKey 1.0 ActionKey.qml
 ShiftKey 1.0 ShiftKey.qml
-ModifierKey 1.0 ModifierKey.qml
+CtrlAltKey 1.0 CtrlAltKey.qml
 SequenceKey 1.0 SequenceKey.qml
 InsertKey 1.0 InsertKey.qml
 FunctionKey 1.0 FunctionKey.qml

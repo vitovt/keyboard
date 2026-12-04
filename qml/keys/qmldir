@@ -11,7 +11,7 @@ ExtendedKeysSelector 1.0 ExtendedKeysSelector.qml
 LanguageKey 1.0 LanguageKey.qml
 OneTwoKey 1.0 OneTwoKey.qml
 ShiftKey 1.0 ShiftKey.qml
-ModifierKey 1.0 ModifierKey.qml
+CtrlAltKey 1.0 CtrlAltKey.qml
 SequenceKey 1.0 SequenceKey.qml
 InsertKey 1.0 InsertKey.qml
 FunctionKey 1.0 FunctionKey.qml
