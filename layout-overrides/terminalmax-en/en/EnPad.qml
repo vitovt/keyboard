@@ -69,6 +69,21 @@ KeyPad {
 
         if (!ctrl && !alt) {
             event_handler.onKeyReleased(keyToSend, action);
+        } else if (action === "left" || action === "right" || action === "up" || action === "down") {
+            // Arrow key with modifier
+            if (terminalMode) {
+                // Ctrl/Alt + left/right = readline word-jump (ESC b / ESC f).
+                // Ctrl/Alt + up/down = plain arrow (no universal terminal binding).
+                if (action === "left" || action === "right")
+                    event_handler.onKeyReleased("\u001b" + (action === "left" ? "b" : "f"), "");
+                else
+                    event_handler.onKeyReleased("", action);
+            } else {
+                // Prose: real Ctrl+Left / Alt+Right etc. for word-jump and history navigation.
+                var arrowName = action.charAt(0).toUpperCase() + action.slice(1);
+                var arrowSeq = (ctrl ? "Ctrl+" : "") + (alt ? "Alt+" : "") + arrowName;
+                event_handler.onKeyReleased(arrowSeq, "keysequence");
+            }
         } else if (terminalMode) {
             // Terminal: Ctrl = control character, Alt = ESC prefix ("meta sends escape").
             // Alt+. = last argument, Alt+b / Alt+f = word left / right in bash, zsh and fish.
@@ -214,7 +229,7 @@ KeyPad {
                                 extended: modelData.x; extendedShifted: pad.shiftedList(modelData)
                             }
                         }
-                        ArrowKey { direction: "up"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -244,9 +259,9 @@ KeyPad {
                             label: "."; shifted: "."
                             extended: ["?", "!", ":", ";", "-", "…"]; extendedShifted: extended
                         }
-                        ArrowKey { direction: "left";  width: pad.u }
-                        ArrowKey { direction: "down";  width: pad.u }
-                        ArrowKey { direction: "right"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
 
@@ -295,7 +310,7 @@ KeyPad {
                             model: ["@", "#", "$", "%", "&", "*", "(", ")"]
                             Terminal.ModCharKey { handler: pad; width: pad.u; label: modelData; shifted: modelData }
                         }
-                        ArrowKey { direction: "up"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -315,9 +330,9 @@ KeyPad {
                             label: "space"; shifted: label; valueToSubmit: " "; action: "space"; noMagnifier: true
                         }
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: "."; shifted: "."; extended: [">"]; extendedShifted: [">"] }
-                        ArrowKey { direction: "left";  width: pad.u }
-                        ArrowKey { direction: "down";  width: pad.u }
-                        ArrowKey { direction: "right"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
 
@@ -392,7 +407,7 @@ KeyPad {
                         Terminal.TerminalInsertKey { label: "^C"; submitText: "\u0003" }
                         Terminal.TerminalInsertKey { label: "^D"; submitText: "\u0004" }
                         Terminal.TerminalInsertKey { label: "^Z"; submitText: "\u001a" }
-                        ArrowKey { direction: "up"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -408,9 +423,9 @@ KeyPad {
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: ","; shifted: "," }
                         SpaceKey { width: pad.u * 3.75; noMagnifier: true }
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: "."; shifted: "." }
-                        ArrowKey { direction: "left";  width: pad.u }
-                        ArrowKey { direction: "down";  width: pad.u }
-                        ArrowKey { direction: "right"; width: pad.u }
+                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
             }
