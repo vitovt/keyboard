@@ -33,6 +33,8 @@
 #include <memory>
 
 class QSoundEffect;
+class QAudioOutput;
+class QMediaPlayer;
 class QFeedbackHapticsEffect;
 
 namespace MaliitKeyboard
@@ -66,8 +68,14 @@ Q_SIGNALS:
     void useHapticFeedbackChanged(bool);
 
 private:
+    void updateAudioSource();
     const KeyboardSettings *m_settings;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    std::unique_ptr<QAudioOutput> m_audioOutput;
+    std::unique_ptr<QMediaPlayer> m_audioEffect;
+#else
     std::unique_ptr<QSoundEffect> m_audioEffect;
+#endif
 #ifdef HAVE_QT5_FEEDBACK
     std::unique_ptr<QFeedbackHapticsEffect> m_pressEffect;
 #endif

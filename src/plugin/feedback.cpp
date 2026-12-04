@@ -29,7 +29,13 @@
 
 #include "keyboardsettings.h"
 
+#include <QStandardPaths>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QtMultimedia/QAudioOutput>
+#include <QtMultimedia/QMediaPlayer>
+#else
 #include <QtMultimedia/QSoundEffect>
+#endif
 #ifdef HAVE_QT5_FEEDBACK
 #include <QtFeedback/QFeedbackHapticsEffect>
 #endif
@@ -41,7 +47,12 @@ namespace MaliitKeyboard {
 Feedback::Feedback(const KeyboardSettings *settings)
     : QObject()
     , m_settings(settings)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    , m_audioOutput(std::make_unique<QAudioOutput>())
+    , m_audioEffect(std::make_unique<QMediaPlayer>())
+#else
     , m_audioEffect(std::make_unique<QSoundEffect>())
+#endif
 #ifdef HAVE_QT5_FEEDBACK
     , m_pressEffect(std::make_unique<QFeedbackHapticsEffect>())
 #endif
@@ -49,8 +60,14 @@ Feedback::Feedback(const KeyboardSettings *settings)
     connect(settings, &KeyboardSettings::keyPressAudioFeedbackChanged, this, &Feedback::useAudioFeedbackChanged);
     connect(settings, &KeyboardSettings::keyPressAudioFeedbackSoundChanged, this, &Feedback::audioFeedbackSoundChanged);
     connect(settings, &KeyboardSettings::keyPressHapticFeedbackChanged, this, &Feedback::useHapticFeedbackChanged);
-    m_audioEffect->setSource(QUrl::fromLocalFile(audioFeedbackSound()));
+    connect(settings, &KeyboardSettings::keyPressAudioFeedbackSoundChanged, this, &Feedback::updateAudioSource);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    m_audioEffect->setAudioOutput(m_audioOutput.get());
+    m_audioOutput->setVolume(0.1);
+#else
     m_audioEffect->setVolume(0.1);
+#endif
+    updateAudioSource();
 #ifdef HAVE_QT5_FEEDBACK
     m_pressEffect->setAttackIntensity(0.0);
     m_pressEffect->setAttackTime(50);
@@ -63,10 +80,20 @@ Feedback::Feedback(const KeyboardSettings *settings)
 
 Feedback::~Feedback() = default;
 
+void Feedback::updateAudioSource()
+{
+    const auto path = audioFeedbackSound();
+    m_audioEffect->setSource(path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path));
+}
+
 void Feedback::playAudio()
 {
-    if (useAudioFeedback())
+    if (useAudioFeedback() && !m_audioEffect->source().isEmpty()) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        m_audioEffect->setPosition(0);
+#endif
         m_audioEffect->play();
+    }
 }
 
 void Feedback::startPressEffect()
@@ -90,7 +117,15 @@ bool Feedback::useAudioFeedback() const
 
 QString Feedback::audioFeedbackSound() const
 {
-    return m_settings->keyPressAudioFeedbackSound();
+    const auto configured = m_settings->keyPressAudioFeedbackSound();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    if (configured.isEmpty() ||
+        configured == QStringLiteral("/usr/share/maliit/keyboard2/sounds/key_tick2_quiet.wav")) {
+        return QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                      QStringLiteral("sounds/ocean/stereo/button-pressed.oga"));
+    }
+#endif
+    return configured;
 }
 
 bool Feedback::useHapticFeedback() const

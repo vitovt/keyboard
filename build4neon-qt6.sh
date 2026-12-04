@@ -104,7 +104,7 @@ printf '%s\n' \
     'Package: maliit-keyboard-qt6' "Version: $version" "Architecture: $arch" \
     'Maintainer: Maliit Keyboard Community Fork <vitovt@users.noreply.github.com>' \
     'Section: utils' 'Priority: optional' \
-    "Depends: qt6-base (= $qt_base), qt6-wayland (= $qt_wayland), qt6-declarative, plasma-integration, ${depends#shlibs:Depends=}" \
+    "Depends: qt6-base (= $qt_base), qt6-wayland (= $qt_wayland), qt6-declarative, plasma-integration, ocean-sound-theme, ${depends#shlibs:Depends=}" \
     'Description: Experimental Qt 6 Maliit virtual keyboard for KDE neon' \
     ' Installs alongside the regular Maliit keyboard for testing in Plasma Wayland.' \
     > "$stage/DEBIAN/control"
