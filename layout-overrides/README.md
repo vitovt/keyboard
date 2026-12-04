@@ -18,8 +18,9 @@ directory, such as `en/` or `uk/`, should be copied into:
 Copy the complete language directory, not individual QML files. Once a
 language directory exists under `~/.config/maliit/layouts`, Maliit resolves the
 layout from that override directory first. If only some files are copied, other
-input contexts such as URL, email, search, or the language plugin may be
-missing and the keyboard can show an empty white layout.
+input contexts such as URL, email, or search may be missing and the keyboard
+can show an empty layout. Compiled language plugins come from the keyboard
+installation; do not copy any `lib*plugin.so` files into the override.
 
 Why this directory exists
 -------------------------
@@ -78,8 +79,8 @@ $ mkdir -p ~/.config/maliit/layouts
 $ cp -a layout-overrides/terminal-en/en ~/.config/maliit/layouts/
 ```
 
-Do not copy only `Keyboard_en.qml`. This preset also needs helper QML files and
-the language plugin file from the same `en/` directory.
+Do not copy only `Keyboard_en.qml`. This preset also needs its context-specific
+layouts and helper QML files from the same `en/` directory.
 
 After copying the directory, restart Maliit Keyboard or switch away from
 English and back again so the override path is re-evaluated.
@@ -115,7 +116,7 @@ $ cp -a layout-overrides/ukr-cyrextended/uk ~/.config/maliit/layouts/
 ```
 
 Do not copy only `Keyboard_uk.qml`. The `uk/` directory must include all
-context-specific layout files and the Ukrainian language plugin file.
+context-specific layout files.
 
 After copying the directory, restart Maliit Keyboard or switch away from
 Ukrainian and back again so the override path is re-evaluated.
