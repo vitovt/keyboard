@@ -23,6 +23,8 @@ import MaliitKeyboard 2.0
 import "languages.js" as Languages
 
 ActionKey {
+    id: spaceKey
+
     label: " ";
     shifted: " ";
 
@@ -69,7 +71,8 @@ ActionKey {
                 fullScreenItem.timerSwipe.restart()
             } else {
                 spaceKey.currentlyPressed = false
-                event_handler.onKeyReleased("", "space")
+                panel.sendKey("", "space")
+                spaceKey.keySent(" ")
                 if (switchBackFromSymbols && panel.state === "SYMBOLS") {
                     panel.state = "CHARACTERS"
                 }

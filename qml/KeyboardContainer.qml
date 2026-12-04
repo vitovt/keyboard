@@ -18,6 +18,7 @@ import QtQuick 2.4
 import QtQuick.Window 2.0
 import "languages/"
 import "keys/"
+import "keys/modifiers.js" as Modifiers
 import MaliitKeyboard 2.0
 
 Item {
@@ -44,6 +45,37 @@ Item {
         value: panel.terminalModeEnabled && panel.terminalModeSupported
     }
 
+    // One-shot Ctrl/Alt (latched); a double tap locks them, see ModifierKey
+    property bool ctrlLatched: false
+    property bool ctrlLocked: false
+    property bool altLatched: false
+    property bool altLocked: false
+
+    function resetModifiers() {
+        ctrlLatched = false;
+        ctrlLocked = false;
+        altLatched = false;
+        altLocked = false;
+    }
+
+    // Sends a released key with the latched modifiers; Shift + arrow selects text
+    function sendKey(text, action) {
+        var shift = Modifiers.isArrow(action) && activeKeypadState !== "NORMAL" && !autoCapsTriggered;
+        var mods = { ctrl: ctrlLatched, alt: altLatched, shift: shift, terminal: Keyboard.terminalMode };
+        var modified = Modifiers.apply(text, action, mods);
+        if (!modified) {
+            event_handler.onKeyReleased(text, action);
+            return;
+        }
+        event_handler.onKeyReleased(modified.text, modified.action);
+        if (!ctrlLocked)
+            ctrlLatched = false;
+        if (!altLocked)
+            altLatched = false;
+        if (shift && activeKeypadState === "SHIFTED")
+            activeKeypadState = "NORMAL";
+    }
+
     state: "CHARACTERS"
 
     function closeExtendedKeys()
@@ -58,6 +90,7 @@ Item {
         asynchronous: false
         source: panel.state === "CHARACTERS" ? internal.characterKeypadSource : internal.symbolKeypadSource
         onLoaded: {
+            resetModifiers();
             if (delayedAutoCaps) {
                 activeKeypadState = "SHIFTED";
                 delayedAutoCaps = false;

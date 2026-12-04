@@ -448,4 +448,19 @@ if(enable-tests)
     set_property(TEST ${test_targets} PROPERTY ENVIRONMENT
             MALIIT_PLUGINS_DATADIR=${CMAKE_SOURCE_DIR}/data)
 
+    # QML logic tests need qmltestrunner and the QtTest QML module of the same Qt
+    get_target_property(_qmake ${qt}::qmake IMPORTED_LOCATION)
+    execute_process(COMMAND "${_qmake}" -query QT_INSTALL_BINS
+            OUTPUT_VARIABLE _qt_bin_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+    execute_process(COMMAND "${_qmake}" -query QT_INSTALL_QML
+            OUTPUT_VARIABLE _qt_qml_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+    find_program(QMLTESTRUNNER qmltestrunner HINTS "${_qt_bin_dir}" NO_DEFAULT_PATH)
+    if(QMLTESTRUNNER AND EXISTS "${_qt_qml_dir}/QtTest")
+        add_test(NAME tst_modifiers COMMAND "${QMLTESTRUNNER}"
+                -input "${CMAKE_SOURCE_DIR}/tests/qmltests/tst_modifiers.qml")
+        set_property(TEST tst_modifiers PROPERTY ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+    else()
+        message(STATUS "qmltestrunner or the QtTest QML module not found: QML tests are skipped")
+    endif()
+
 endif()
