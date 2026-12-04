@@ -280,6 +280,15 @@ Item {
             } else if(!swipedOut) {
                 // Read this prior to altering autocaps
                 var keyToSend = valueToSubmit;
+
+                // Flick up: type the annotation hint (extended[0]) without a 300 ms wait
+                if (keyMouseArea.flickedUp) {
+                    var hint = activeExtendedModel && activeExtendedModel.length > 0
+                               ? activeExtendedModel[0] : null;
+                    if (typeof hint === "string" && hint.length > 0)
+                        keyToSend = hint;
+                }
+
                 if (magnifier.currentlyAssignedKey == key) {
                     magnifier.shown = false;
                 }

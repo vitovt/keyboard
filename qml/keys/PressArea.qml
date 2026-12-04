@@ -32,6 +32,8 @@ MultiPointTouchArea {
     property bool swipedOut: false
     property bool horizontalSwipe: false
     property bool held: false
+    // True when a quick upward flick (> 2.5 gu) fires before the hold timer
+    property bool flickedUp: false
     property alias mouseX: point.x
     property alias mouseY: point.y
     // Keep track of the touch start position ourselves instead of using
@@ -78,6 +80,10 @@ MultiPointTouchArea {
             // mouse area to avoid conflict with swipe selection
             // of extended keys
             onYChanged: {
+                if (!flickedUp && !held && !swipedOut && (startY - point.y) > Device.gu(2.5)) {
+                    flickedUp = true;
+                    holdTimer.stop();
+                }
                 if (point.y > root.y + root.height) {
                     if (!swipedOut) {
                         // We've swiped out of the key
@@ -133,6 +139,7 @@ MultiPointTouchArea {
         pressed = true;
         held = false;
         swipedOut = false;
+        flickedUp = false;
         startY = point.y;
         holdTimer.restart();
 
@@ -173,6 +180,7 @@ MultiPointTouchArea {
 
         pressed = false;
         held = false;
+        flickedUp = false;
         holdTimer.stop();
     }
 }

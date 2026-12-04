@@ -22,11 +22,16 @@ Item {
     signal released()
     width: panel.keyWidth
     height: panel.keyHeight
-    function tap(longIdx) {
+    // tap(longIdx)         → normal tap (longIdx ≥ 0 selects extended key by index)
+    // tap(undefined, true) → flick up (sends extended[0] without a long-press wait)
+    function tap(longIdx, flick) {
         pressed();
         if (overridePressArea) { released(); return; }
         var v = valueToSubmit;
-        if (longIdx !== undefined && longIdx >= 0) {
+        if (flick) {
+            var fm = panel.activeKeypadState === "NORMAL" ? extended : extendedShifted;
+            if (fm && fm.length > 0 && typeof fm[0] === "string") v = fm[0];
+        } else if (longIdx !== undefined && longIdx >= 0) {
             var m = panel.activeKeypadState === "NORMAL" ? extended : extendedShifted;
             v = m[longIdx];
         }
