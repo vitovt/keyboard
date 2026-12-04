@@ -311,7 +311,7 @@ Item {
                     return;
                 }
 
-                event_handler.onKeyReleased(keyToSend, action);
+                panel.sendKey(keyToSend, action);
                 keySent(keyToSend);
             } else if (action == "backspace") {
                 // Send release from backspace if we're swiped out since

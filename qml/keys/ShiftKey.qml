@@ -36,6 +36,8 @@ ActionKey {
             return;
         }
         Feedback.keyPressed();
+        // A manual Shift is not auto capitals (Shift + arrow selects text)
+        panel.autoCapsTriggered = false;
 
         if (panel.activeKeypadState == "NORMAL")
             panel.activeKeypadState = "SHIFTED";
