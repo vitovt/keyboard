@@ -123,6 +123,7 @@ InputMethod::InputMethod(MAbstractInputMethodHost *host)
     d->registerAutoCorrectSetting();
     d->registerAutoCapsSetting();
     d->registerWordEngineSetting();
+    d->registerRealKeyEventsSetting();
     d->registerActiveLanguage();
     d->registerEnabledLanguages();
     d->registerDoubleSpaceFullStop();

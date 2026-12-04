@@ -290,6 +290,22 @@ public:
                          q, &InputMethod::updateAutoCaps);
     }
 
+    // While this application property is true, the framework grabs the physical keyboard
+    // and sends shortcut keys as real key events (packaging/neon/grab-keyboard-for-real-key-events.patch).
+    // Only while the keyboard is shown: else the physical keyboard goes straight to the app.
+    void updateKeyboardGrab()
+    {
+        qApp->setProperty("maliitGrabKeyboard", m_settings.realKeyEvents() && m_geometry->shown());
+    }
+
+    void registerRealKeyEventsSetting()
+    {
+        QObject::connect(&m_settings, &MaliitKeyboard::KeyboardSettings::realKeyEventsChanged,
+                         q, [this] { updateKeyboardGrab(); });
+        QObject::connect(m_geometry, &KeyboardGeometry::shownChanged, q, [this] { updateKeyboardGrab(); });
+        updateKeyboardGrab();
+    }
+
     void registerWordEngineSetting()
     {
         QObject::connect(&m_settings, &MaliitKeyboard::KeyboardSettings::predictiveTextChanged,

@@ -54,6 +54,13 @@ While Ctrl is on, the letters show what Ctrl+letter does.
 | Ctrl/Alt + ← → | ESC b / ESC f (word left / right) | `Ctrl+Left` … key event |
 | Shift + arrow | plain arrow | select text (`Shift+Left` …) |
 
+In other apps, the key events need the setting "Send shortcuts as real key events"
+(`real-key-events`, off by default) and a maliit-framework with
+`packaging/neon/grab-keyboard-for-real-key-events.patch`. The Qt 6 package has the
+patch. For the Qt 5 keyboard, build the system framework with `build4neon-framework.sh`.
+While the keyboard is shown, the physical keyboard then passes through it. When the
+keyboard hides, the physical keyboard goes straight to the app again.
+
 ## Device tests
 
 | # | Where | Do | Expected |
@@ -62,7 +69,7 @@ While Ctrl is on, the letters show what Ctrl+letter does.
 | 2 | Konsole | Ctrl, c · Alt, . · flick `\| &` | `^C` · last argument · `&` |
 | 3 | Konsole | flick bottom-left → Fn → F10 in htop | htop quits |
 | 4 | Konsole | ?123, `&`, space | `& ` typed, back on ABC |
-| 5 | Kate | Fn → `>_ on` (turns it off), then Ctrl c / Ctrl v / Ctrl z | copy / paste / undo |
+| 5 | Kate | real-key-events on. Fn → `>_ on` (turns it off), then Ctrl c / Ctrl v / Ctrl z | copy / paste / undo |
 | 6 | Kate | Fn → F5 with terminal mode off | real F5 key event |
 | 7 | Kate | flick `,` | `'` typed at once |
 | 8 | Kate | Ctrl, ← · Shift, ← ← | word jump · two characters selected |

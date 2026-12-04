@@ -47,6 +47,7 @@ const QLatin1String ENABLE_MAGNIFIER_KEY = QLatin1String("enableMagnifier");
 const QLatin1String DOUBLE_SPACE_FULL_STOP_KEY = QLatin1String("doubleSpaceFullStop");
 const QLatin1String STAY_HIDDEN_KEY = QLatin1String("stayHidden");
 const QLatin1String DISABLE_HEIGHT_KEY = QLatin1String("disableHeight");
+const QLatin1String REAL_KEY_EVENTS_KEY = QLatin1String("realKeyEvents");
 const QLatin1String PLUGIN_PATHS_KEY = QLatin1String("pluginPaths");
 const QLatin1String OPACITY_KEY = QLatin1String("opacity");
 const QLatin1String THEME_KEY = QLatin1String("theme");
@@ -239,6 +240,15 @@ bool KeyboardSettings::disableHeight() const
 }
 
 /*!
+ * \brief KeyboardSettings::realKeyEvents returns true if shortcut keys are sent
+ * as real key events through a keyboard grab while the keyboard is shown
+ */
+bool KeyboardSettings::realKeyEvents() const
+{
+    return m_settings->get(REAL_KEY_EVENTS_KEY).toBool();
+}
+
+/*!
  * \brief KeyboardSettings::opacity returns the transparency value for the
  * keyboard between 0 and 1
  */
@@ -302,6 +312,9 @@ void KeyboardSettings::settingUpdated(const QString &key)
         return;
     } else if (key == DISABLE_HEIGHT_KEY) {
         Q_EMIT disableHeightChanged(disableHeight());
+        return;
+    } else if (key == REAL_KEY_EVENTS_KEY) {
+        Q_EMIT realKeyEventsChanged(realKeyEvents());
         return;
     } else if (key == PLUGIN_PATHS_KEY) {
         Q_EMIT pluginPathsChanged(pluginPaths());
