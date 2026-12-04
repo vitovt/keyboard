@@ -19,6 +19,12 @@ import QtQuick 2.4
 ActionKey {
     property string direction: "left"
 
+    // Set handler to the layout pad to enable modifier routing (Ctrl/Alt + arrow).
+    // When anyModifier is false the key bypasses the handler and fires normally.
+    property var handler: null
+    allowPreeditHandler: handler !== null && handler.anyModifier
+    preeditHandler: handler
+
     width: panel.keyWidth * 0.6
     annotation: "\u00a0"
 
