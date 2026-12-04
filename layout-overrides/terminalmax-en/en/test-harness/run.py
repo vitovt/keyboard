@@ -1,6 +1,6 @@
 import sys, os
 BASE = os.path.dirname(os.path.abspath(__file__))
-LAYDIR = os.path.dirname(BASE)   # the folder with Keyboard_en*.qml, EnPad.qml, TerminalInsertKey.qml
+LAYDIR = os.path.dirname(BASE)   # the folder with Keyboard_en*.qml and EnPad.qml
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtCore import QObject, Slot, QUrl, QTimer
 from PySide6.QtGui import QGuiApplication
@@ -31,8 +31,8 @@ def call(name, *args):
     return root.metaObject().invokeMethod(root, name, Q_RETURN_ARG("QVariant"), *[Q_ARG("QVariant", a) for a in args])
 def grab(name):
     app.processEvents(); v.grabWindow().save(os.path.join(BASE, f"shot_{variant}_{name}.png"))
-def tap(lbl, li=-1):
-    call("tap", lbl, li); app.processEvents()
+def tap(lbl, li=-1, flick=False):
+    call("tap", lbl, li, flick); app.processEvents()
 def layer(): return call("pg")
 def flush(tag):
     print(f"  {tag:28} -> {[ (t.encode('unicode_escape').decode(), a) for t,a in eh.log]}  [{layer()}]"); eh.log.clear()
@@ -42,16 +42,17 @@ print("start", layer())
 grab("abc")
 if variant == "en":
     for ch in "ls": tap(ch)
-    tap("-"); tap("l"); tap("a"); tap("|"); flush("ls-la|  (strip)")
+    tap("space"); tap("?123"); tap("-"); tap("ABC"); tap("l"); tap("a"); flush("ls -la (?123 for -)")
+    tap(",", flick=True); tap(".", flick=True); flush("flick , .  -> ' ?")
+    tap(",", 0); tap(".", 2); flush("long-press , .")
     tap("Ctrl"); tap("c"); flush("Ctrl c (term)")
-    tap("Alt"); tap("."); flush("Alt . (term)")
     tap("Ctrl"); tap("⇧"); tap("v"); flush("Ctrl Shift v (term)")
-    tap("Tab"); tap("Esc"); flush("Tab Esc (strip)")
-    tap("|", 0); flush("long-press | -> &")
-    tap(",", 0); tap(".", 0); flush("long-press , .")
-    tap("?123"); grab("sym"); tap("&"); tap(">", ); tap("space"); flush("?123 & > space")
-    tap("?123"); tap("Fn"); grab("fn"); tap("F10"); tap("Home"); tap("^C"); flush("Fn F10 Home ^C (term)")
-    tap(">_ on"); tap("F10"); flush("Fn >_off then F10 (prose)")
+    tap("Ctrl"); tap("←"); flush("Ctrl ← (term)")
+    tap("?123"); grab("sym"); tap("&"); tap("!"); tap("space"); flush("?123 & ! space -> ABC")
+    tap("?123", flick=True); grab("fn"); tap("Alt"); tap("ABC"); tap("."); flush("Fn Alt, ABC . (term)")
+    tap("?123", flick=True); tap("F10"); tap("Home"); tap("^C"); tap("Tab"); tap("Esc"); flush("Fn F10 Home ^C Tab Esc (term)")
+    tap("Paste"); tap("Paste", flick=True); flush("Fn Paste, flick Paste")
+    tap(">_ on"); tap("F10"); flush("Fn >_ off then F10 (prose)")
     tap("ABC"); grab("abc_prose"); tap("Ctrl"); tap("c"); tap("Ctrl"); tap("z"); flush("Ctrl c, Ctrl z (prose)")
     tap("q", 0); tap("e", 0); flush("long-press q e")
     print("GEOM", call("geometry")[:900])

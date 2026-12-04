@@ -3,6 +3,7 @@ Item {
     id: keyPadRoot
     property var content
     property string symbols: ""
+    property bool terminalModeSupported: false
     Component.onCompleted: { calculateKeyWidth(); calculateKeyHeight(); }
     onWidthChanged: calculateKeyWidth()
     onHeightChanged: calculateKeyHeight()
