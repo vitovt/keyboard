@@ -133,6 +133,10 @@ Item {
                 palette.highlight: systemPalette.highlight
                 palette.highlightedText: systemPalette.highlightedText
 
+                background: Rectangle {
+                    color: keyboardSurface.palette.window
+                }
+
                 x:0
                 y:0
                 width: parent.width

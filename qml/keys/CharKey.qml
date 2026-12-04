@@ -141,6 +141,15 @@ Item {
             // Tell the ToolButton to be drawn as pressed, when pressed
             down: keyMouseArea.pressed
 
+            // Some desktop styles leave idle tool buttons transparent.
+            background: Rectangle {
+                readonly property color foreground: keyButton.palette.windowText
+                readonly property color accent: keyButton.palette.highlight
+                readonly property color face: Qt.tint(keyButton.palette.window,
+                    Qt.rgba(foreground.r, foreground.g, foreground.b, 0.09))
+                color: keyButton.down ? Qt.tint(face, Qt.rgba(accent.r, accent.g, accent.b, 0.35)) : face
+            }
+
             // Icon of the key
             icon.name: key.iconNormal
             icon.height: key.fontSize
