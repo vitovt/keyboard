@@ -1,0 +1,20 @@
+--- a/src/qt/plugins/shellintegration/qwaylandinputpanelshellintegration.cpp
++++ b/src/qt/plugins/shellintegration/qwaylandinputpanelshellintegration.cpp
+@@ -31,10 +31,15 @@
++#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
++    // Qt 6.12 makes initialize() pure virtual.
++    const bool result = true;
++#else
+     auto result = QWaylandShellIntegration::initialize(display);
++#endif
+     const auto globals = display->globals();
+     for (auto global: globals) {
+         if (global.interface == QLatin1String("zwp_input_panel_v1")) {
+             m_panel.reset(new QtWayland::zwp_input_panel_v1(display->wl_registry(), global.id, 1));
+-            break;
++            return result;
+         }
+     }
+-    return result;
++    return false;
+ }

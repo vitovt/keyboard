@@ -36,12 +36,13 @@ if [[ ! -d "$framework" ]]; then
     dpkg-source -x "$dsc"
 fi
 
-compat_patch="$repo/packaging/neon/bound-wayland-surrounding-text.patch"
-if patch --batch --forward --dry-run -d "$framework" -p1 < "$compat_patch" >/dev/null 2>&1; then
-    patch --batch --forward -d "$framework" -p1 < "$compat_patch"
-else
-    patch --batch --forward --reverse --dry-run -d "$framework" -p1 < "$compat_patch"
-fi
+for compat_patch in "$repo"/packaging/neon/*.patch; do
+    if patch --batch --forward --dry-run -d "$framework" -p1 < "$compat_patch" >/dev/null 2>&1; then
+        patch --batch --forward -d "$framework" -p1 < "$compat_patch"
+    else
+        patch --batch --forward --reverse --dry-run -d "$framework" -p1 < "$compat_patch"
+    fi
+done
 
 qt_version=$(/usr/lib/qt6/bin/qtpaths --query QT_VERSION)
 qt_base=$(dpkg-query -W -f='${Version}' qt6-base)
@@ -49,6 +50,7 @@ qt_wayland=$(dpkg-query -W -f='${Version}' qt6-wayland)
 cmake -S "$framework" -B framework-build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$work/framework-sdk" \
     -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_WITH_QT6=ON \
+    -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-z,defs \
     -DQtWaylandScanner_EXECUTABLE="$("/usr/lib/qt6/bin/qtpaths" --query QT_INSTALL_LIBEXECS)/qtwaylandscanner" \
     -Denable-glib=OFF -Denable-docs=OFF -Denable-tests=OFF \
     -Denable-qt-inputcontext=OFF -Denable-xcb=OFF
