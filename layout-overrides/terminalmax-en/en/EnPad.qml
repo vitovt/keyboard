@@ -229,7 +229,7 @@ KeyPad {
                                 extended: modelData.x; extendedShifted: pad.shiftedList(modelData)
                             }
                         }
-                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -259,9 +259,9 @@ KeyPad {
                             label: "."; shifted: "."
                             extended: ["?", "!", ":", ";", "-", "…"]; extendedShifted: extended
                         }
-                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
 
@@ -310,7 +310,7 @@ KeyPad {
                             model: ["@", "#", "$", "%", "&", "*", "(", ")"]
                             Terminal.ModCharKey { handler: pad; width: pad.u; label: modelData; shifted: modelData }
                         }
-                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -330,9 +330,9 @@ KeyPad {
                             label: "space"; shifted: label; valueToSubmit: " "; action: "space"; noMagnifier: true
                         }
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: "."; shifted: "."; extended: [">"]; extendedShifted: [">"] }
-                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
 
@@ -407,7 +407,7 @@ KeyPad {
                         Terminal.TerminalInsertKey { label: "^C"; submitText: "\u0003" }
                         Terminal.TerminalInsertKey { label: "^D"; submitText: "\u0004" }
                         Terminal.TerminalInsertKey { label: "^Z"; submitText: "\u001a" }
-                        ArrowKey { handler: pad; direction: "up"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "up"; width: pad.u }
                         BackspaceKey { width: pad.u }
                     }
                     Row {
@@ -423,9 +423,9 @@ KeyPad {
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: ","; shifted: "," }
                         SpaceKey { width: pad.u * 3.75; noMagnifier: true }
                         Terminal.ModCharKey { handler: pad; width: pad.u; label: "."; shifted: "." }
-                        ArrowKey { handler: pad; direction: "left";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "down";  width: pad.u }
-                        ArrowKey { handler: pad; direction: "right"; width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "left";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "down";  width: pad.u }
+                        Terminal.ModArrowKey { handler: pad; direction: "right"; width: pad.u }
                     }
                 }
             }
