@@ -1,0 +1,12 @@
+module keys
+CharKey 1.0 CharKey.qml
+ActionKey 1.0 ActionKey.qml
+ShiftKey 1.0 ShiftKey.qml
+BackspaceKey 1.0 BackspaceKey.qml
+ReturnKey 1.0 ReturnKey.qml
+SpaceKey 1.0 SpaceKey.qml
+LanguageKey 1.0 LanguageKey.qml
+ArrowKey 1.0 ArrowKey.qml
+UrlKey 1.0 UrlKey.qml
+KeyPad 1.0 KeyPad.qml
+SymbolShiftKey 1.0 SymbolShiftKey.qml
