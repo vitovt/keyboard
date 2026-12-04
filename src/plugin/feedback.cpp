@@ -47,9 +47,12 @@ Feedback::Feedback(const KeyboardSettings *settings)
 #endif
 {
     connect(settings, &KeyboardSettings::keyPressAudioFeedbackChanged, this, &Feedback::useAudioFeedbackChanged);
-    connect(settings, &KeyboardSettings::keyPressAudioFeedbackSoundChanged, this, &Feedback::audioFeedbackSoundChanged);
+    connect(settings, &KeyboardSettings::keyPressAudioFeedbackSoundChanged, this, [this] {
+        updateAudioSource();
+        Q_EMIT audioFeedbackSoundChanged(audioFeedbackSound());
+    });
     connect(settings, &KeyboardSettings::keyPressHapticFeedbackChanged, this, &Feedback::useHapticFeedbackChanged);
-    m_audioEffect->setSource(QUrl::fromLocalFile(audioFeedbackSound()));
+    updateAudioSource();
     m_audioEffect->setVolume(0.1);
 #ifdef HAVE_QT5_FEEDBACK
     m_pressEffect->setAttackIntensity(0.0);
@@ -62,6 +65,11 @@ Feedback::Feedback(const KeyboardSettings *settings)
 }
 
 Feedback::~Feedback() = default;
+
+void Feedback::updateAudioSource()
+{
+    m_audioEffect->setSource(QUrl::fromLocalFile(audioFeedbackSound()));
+}
 
 void Feedback::playAudio()
 {
@@ -90,7 +98,13 @@ bool Feedback::useAudioFeedback() const
 
 QString Feedback::audioFeedbackSound() const
 {
-    return m_settings->keyPressAudioFeedbackSound();
+    const auto configured = m_settings->keyPressAudioFeedbackSound();
+    if (configured.isEmpty()
+        || configured == QStringLiteral("/usr/share/maliit/keyboard2/sounds/key_tick2_quiet.wav")) {
+        return QString::fromLocal8Bit(qgetenv("KEYBOARD_PREFIX_PATH"))
+            + QStringLiteral(MALIIT_KEYBOARD_DATA_DIR "/sounds/key-click.wav");
+    }
+    return configured;
 }
 
 bool Feedback::useHapticFeedback() const

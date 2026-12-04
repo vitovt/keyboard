@@ -66,6 +66,7 @@ Q_SIGNALS:
     void useHapticFeedbackChanged(bool);
 
 private:
+    void updateAudioSource();
     const KeyboardSettings *m_settings;
     std::unique_ptr<QSoundEffect> m_audioEffect;
 #ifdef HAVE_QT5_FEEDBACK

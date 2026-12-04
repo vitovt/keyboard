@@ -377,6 +377,8 @@ install(FILES qml/ActionsToolbar.qml qml/FloatingActions.qml qml/Keyboard.qml qm
 
 install(DIRECTORY data/devices
         DESTINATION ${MALIIT_KEYBOARD_DATA_DIR})
+install(FILES data/key-click.wav
+        DESTINATION ${MALIIT_KEYBOARD_DATA_DIR}/sounds)
 install(FILES data/schemas/org.maliit.keyboard.maliit.gschema.xml
         DESTINATION share/glib-2.0/schemas/)
 

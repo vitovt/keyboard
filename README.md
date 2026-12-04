@@ -130,6 +130,13 @@ the original files from your installed Maliit layouts directory, typically:
 After adding or changing override files, restart the keyboard or switch away
 from the language and back again so the layout path is re-evaluated.
 
+Key Sounds
+----------
+
+With sound feedback enabled, the Qt 5 build uses a bundled PCM WAV click by
+default. Select a different WAV in Maliit System Settings, or clear the path
+to restore the bundled sound. Changes take effect without restarting Maliit.
+
 Debug Logging
 -------------
 
