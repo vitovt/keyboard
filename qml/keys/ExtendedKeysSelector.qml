@@ -107,17 +107,11 @@ KeyPopover {
 
         height: rowOfKeys.height
 
-        // Invisible tooltip to copy the qqc2 style colors from
-        ToolTip {
-            id: tip
-            visible: false
-        }
-
-        color: tip.background.color
+        color: systemPalette.base
         radius: Device.gu(0.8)
         border {
-            width: tip.background.border.width
-            color: tip.background.border.color
+            width: 1
+            color: systemPalette.text
         }
 
         onXChanged: {
@@ -152,14 +146,12 @@ KeyPopover {
 
                 property alias commitStr: textCell.text
                 property bool highlight: false
-                opacity: highlight ? 1.0 : 0.6
-
-                // Invisible text field to get selection colors from
-                TextField {
-                    id: textArea
-                    width: 0
-                    height: 0
-                    visible: false
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: Device.gu(0.5)
+                    visible: key.highlight
+                    color: systemPalette.highlight
                 }
 
                 Label {
@@ -168,7 +160,7 @@ KeyPopover {
                     text: popover.entryText(modelData)
                     font.pixelSize: fontSize
                     font.weight: Font.Light
-                    color: key.highlight ? textArea.selectionColor : textArea.color
+                    color: key.highlight ? systemPalette.highlightedText : systemPalette.text
                 }
 
                 function commit(skipAutoCaps) {
