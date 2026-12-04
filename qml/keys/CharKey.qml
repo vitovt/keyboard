@@ -19,6 +19,8 @@ import QtQuick.Controls 2.12
 
 import MaliitKeyboard 2.0
 
+import "modifiers.js" as Modifiers
+
 Item {
     id: key
 
@@ -184,6 +186,16 @@ Item {
                 font.weight: Font.Light
             }
 
+            // Ctrl preview: what Ctrl + this key does
+            Label {
+                text: panel.ctrlLatched && key.action === "" ? Modifiers.ctrlHint(key.label, Keyboard.terminalMode) : ""
+                visible: text !== ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Device.gu(0.2)
+                font.pixelSize: key.fontSize / 2.5
+                font.weight: Font.Light
+            }
         }
     }
 
