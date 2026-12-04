@@ -109,6 +109,20 @@ Item {
         source: "languages/Keyboard_emoji.qml"
     }
 
+    // Shown above the keys in the word-ribbon slot; Keyboard.qml reserves the space
+    readonly property real terminalStripHeight: terminalStrip.visible ? terminalStrip.height : 0
+    onTerminalStripHeightChanged: fullScreenItem.reportKeyboardVisibleRect()
+
+    TerminalStrip {
+        id: terminalStrip
+        objectName: "terminalStrip"
+        visible: Keyboard.terminalMode && panel.state !== "EMOJI" && !fullScreenItem.cursorSwipe
+        anchors.bottom: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Math.round(panel.keyHeight * 0.5)
+    }
+
     ExtendedKeysSelector {
         id: extendedKeysSelector
         objectName: "extendedKeysSelector"

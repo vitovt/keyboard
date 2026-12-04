@@ -16,6 +16,7 @@ SequenceKey 1.0 SequenceKey.qml
 InsertKey 1.0 InsertKey.qml
 FunctionKey 1.0 FunctionKey.qml
 TerminalModeKey 1.0 TerminalModeKey.qml
+TerminalStrip 1.0 TerminalStrip.qml
 SymbolShiftKey 1.0 SymbolShiftKey.qml
 CharKey 1.0 CharKey.qml
 KeyPad 1.0 KeyPad.qml
