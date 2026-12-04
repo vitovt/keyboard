@@ -458,7 +458,10 @@ if(enable-tests)
     if(QMLTESTRUNNER AND EXISTS "${_qt_qml_dir}/QtTest")
         add_test(NAME tst_modifiers COMMAND "${QMLTESTRUNNER}"
                 -input "${CMAKE_SOURCE_DIR}/tests/qmltests/tst_modifiers.qml")
-        set_property(TEST tst_modifiers PROPERTY ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+        add_test(NAME tst_terminal_layout COMMAND "${QMLTESTRUNNER}"
+                -import "${CMAKE_SOURCE_DIR}/tests/qmltests/imports" -import "${CMAKE_SOURCE_DIR}/qml"
+                -input "${CMAKE_SOURCE_DIR}/tests/qmltests/tst_terminal_layout.qml")
+        set_property(TEST tst_modifiers tst_terminal_layout PROPERTY ENVIRONMENT QT_QPA_PLATFORM=offscreen)
     else()
         message(STATUS "qmltestrunner or the QtTest QML module not found: QML tests are skipped")
     endif()
