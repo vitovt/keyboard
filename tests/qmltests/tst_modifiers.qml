@@ -58,4 +58,10 @@ TestCase {
         compare(Modifiers.controlChar("?"), "\u007f");
         compare(Modifiers.controlChar("1"), "");
     }
+
+    function test_ctrlHint() {
+        compare(Modifiers.ctrlHint("c", true), "int");
+        compare(Modifiers.ctrlHint("C", false), "copy");
+        compare(Modifiers.ctrlHint("q", false), "");
+    }
 }

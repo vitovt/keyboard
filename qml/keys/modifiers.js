@@ -82,3 +82,14 @@ function apply(text, action, mods) {
     var name = key === " " ? "Space" : key.toUpperCase();
     return { text: prefix({ ctrl: mods.ctrl, alt: mods.alt, shift: shifted }) + name, action: "keysequence" };
 }
+
+var terminalCtrlHints = { a: "home", c: "int", d: "EOF", e: "end", l: "clear", r: "find",
+                          u: "del line", w: "del word", z: "suspend" };
+var proseCtrlHints = { a: "all", c: "copy", f: "find", s: "save", v: "paste", x: "cut", y: "redo", z: "undo" };
+
+// Short description of Ctrl+key, or "" if there is none
+function ctrlHint(key, terminal) {
+    var hints = terminal ? terminalCtrlHints : proseCtrlHints;
+    var c = key.toLowerCase();
+    return hints.hasOwnProperty(c) ? hints[c] : "";
+}
