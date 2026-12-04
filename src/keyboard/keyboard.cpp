@@ -23,19 +23,22 @@
  * SOFTWARE.
  */
 
+#include <QGuiApplication>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QDir>
 #include <QFileSystemWatcher>
-#include <QGuiApplication>
 #include <QPalette>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
+#endif
 
 #include <maliit/standaloneinputmethod.h>
 #include <src/plugin/plugin.h>
 
 namespace {
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 class PlasmaPalette : public QObject
 {
 public:
@@ -111,6 +114,7 @@ private:
     QFileSystemWatcher watcher;
     QTimer timer;
 };
+#endif
 
 void setDefaultLoggingRules()
 {
@@ -127,7 +131,9 @@ int main(int argc, char **argv) {
     setDefaultLoggingRules();
 
     QGuiApplication app(argc, argv);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PlasmaPalette plasmaPalette(&app);
+#endif
 
     MaliitKeyboardPlugin plugin;
     Maliit::StandaloneInputMethod inputMethod(&plugin);
