@@ -160,6 +160,11 @@ Item {
             keypad.activeKeypadState = "SHIFTED"; keypad.autoCapsTriggered = true;
             tap("←");
             compare(take(), "←|left");
+            // The auto-capitals Shift must not get into Ctrl shortcuts
+            keypad.activeKeypadState = "SHIFTED"; keypad.autoCapsTriggered = true;
+            tap("Ctrl");
+            tap("c");
+            compare(take(), "Ctrl+C|keysequence");
         }
 
         // Core key names must not clash with the keys/ folders of language plugins

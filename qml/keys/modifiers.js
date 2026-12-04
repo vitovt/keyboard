@@ -42,7 +42,7 @@ function prefix(mods) {
 }
 
 /*
- * Applies latched modifiers to a key. mods: { ctrl, alt, shift, terminal }.
+ * Applies latched modifiers to a key. mods: { ctrl, alt, shift, terminal }; shift is a Shift that the user pressed.
  * Returns { text, action } for event_handler.onKeyReleased(), or null to send the key unchanged.
  * Terminal: Ctrl gives control characters, Alt an ESC prefix (Alt+b / Alt+f jump words).
  * Other apps: real key events through the "keysequence" action.
@@ -78,7 +78,8 @@ function apply(text, action, mods) {
         return { text: mods.alt ? "\u001b" + out : out, action: "" };
     }
 
-    var shifted = key !== key.toLowerCase();
+    // Only a Shift that the user pressed counts: the auto-capitals Shift must not turn Ctrl+C into Ctrl+Shift+C
+    var shifted = mods.shift && key !== key.toLowerCase();
     var name = key === " " ? "Space" : key.toUpperCase();
     return { text: prefix({ ctrl: mods.ctrl, alt: mods.alt, shift: shifted }) + name, action: "keysequence" };
 }
