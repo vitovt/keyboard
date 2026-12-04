@@ -1,30 +1,40 @@
 name: CI
 
-on:
-  push:
-    branches: '*'
-  pull_request:
-    branches: '*'
+on: [push, pull_request]
+
+permissions:
+  contents: read
 
 jobs:
-  build-kde-neon:
-    name: KDE Neon
-    runs-on: ubuntu-latest
-    container: ubuntu:focal
-
+  qt5:
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-
-      - name: Install deps
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install dependencies
         run: |
-          export DEBIAN_FRONTEND=noninteractive
-          echo "deb [trusted=yes] http://archive.neon.kde.org/unstable focal main" >> /etc/apt/sources.list.d/neon.list
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gettext libglib2.0-dev libhunspell-dev \
+            maliit-framework-dev qtbase5-dev qtdeclarative5-dev qtmultimedia5-dev \
+            qtquickcontrols2-5-dev
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+  qt6:
+    runs-on: ubuntu-24.04
+    container: debian:unstable
+    steps:
+      - name: Install dependencies
+        run: |
           apt-get update
-          apt-get dist-upgrade --purge -y
-          apt-get -y install build-essential cmake doxygen gettext libanthy-dev libchewing3-dev libhunspell-dev libpinyin13-dev maliit-framework-dev pkg-config qtbase5-dev qtdeclarative5-dev qtfeedback5-dev qtmultimedia5-dev qtquickcontrols2-5-dev
-
-      - name: Build
-        run: |
-          cmake -DCMAKE_BUILD_TYPE=debug -DCMAKE_INSTALL_PREFIX=/usr .
-          make -j8
+          apt-get install -y build-essential git ca-certificates cmake ninja-build gettext \
+            libglib2.0-dev libhunspell-dev maliit-framework-qt6-dev qt6-base-dev \
+            qt6-declarative-dev qt6-multimedia-dev qt6-5compat-dev
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_QT6=ON
+      - run: cmake --build build
+      - run: QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
