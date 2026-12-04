@@ -46,6 +46,9 @@
 #include <maliit/plugins/updateevent.h>
 #include <maliit/namespace.h>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QGuiApplication>
 #include <QStandardPaths>
 
@@ -719,6 +722,15 @@ bool InputMethod::terminalMode() const
 {
     Q_D(const InputMethod);
     return d->terminalMode;
+}
+
+//! \brief InputMethod::showClipboardHistory Opens the clipboard history menu of Plasma (Klipper).
+//! A Meta+V key from the keyboard cannot do this: KWin global shortcuts do not get input method keys.
+void InputMethod::showClipboardHistory()
+{
+    QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.klipper"), QStringLiteral("/klipper"),
+        QStringLiteral("org.kde.klipper.klipper"), QStringLiteral("showKlipperPopupMenu")));
 }
 
 void InputMethod::setTerminalMode(bool enabled)

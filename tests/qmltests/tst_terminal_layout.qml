@@ -133,8 +133,10 @@ Item {
             compare(loader.item.page, "FN");
             tap("F10"); tap("Home");
             compare(take(), "\u001b[21~| ; Home|keysequence");
+            var shown = Keyboard.clipboardHistoryShown;
             flick("Paste");
-            compare(take(), "Meta+V|keysequence");
+            compare(Keyboard.clipboardHistoryShown, shown + 1);
+            compare(take(), "");
         }
         function test_7_prose() {
             var loader = findChild(keypad, "characterKeyPadLoader");

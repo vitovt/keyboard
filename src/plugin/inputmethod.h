@@ -131,6 +131,8 @@ public:
     bool terminalMode() const;
     Q_SLOT void setTerminalMode(bool enabled);
 
+    Q_INVOKABLE void showClipboardHistory();
+
     const QString currentPluginPath() const;
 
     const QString &preedit();
