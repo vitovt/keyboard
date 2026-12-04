@@ -192,6 +192,15 @@ Item {
             }
 
         }
+
+        Rectangle {
+            // Draw the separator independently of the control's style.
+            anchors.fill: keyButton
+            color: "transparent"
+            border.width: 2
+            border.color: Qt.tint(systemPalette.window,
+                Qt.rgba(systemPalette.windowText.r, systemPalette.windowText.g, systemPalette.windowText.b, 0.32))
+        }
     }
 
     // make sure the icon and/or labels change with the state
