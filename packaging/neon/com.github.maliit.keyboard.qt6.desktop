@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Maliit (Qt 6 Test)
+Exec=/usr/bin/maliit-keyboard-qt6
+Type=Application
+X-KDE-Wayland-VirtualKeyboard=true
+Icon=input-keyboard-virtual
+NoDisplay=true

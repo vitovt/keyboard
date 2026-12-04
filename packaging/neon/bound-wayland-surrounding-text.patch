@@ -1,0 +1,10 @@
+--- a/connection/waylandinputmethodconnection.cpp
++++ b/connection/waylandinputmethodconnection.cpp
+@@ -597 +597,6 @@
+-    const QByteArray &utf8_text(text.toUtf8());
++    const QByteArray utf8_text = text.toUtf8();
++    // The compositor supplies byte offsets, not QString character indexes.
++    // Clamp them before decoding or doing pointer arithmetic.
++    const auto byteCount = static_cast<uint32_t>(utf8_text.size());
++    cursor = qMin(cursor, byteCount);
++    anchor = qMin(anchor, byteCount);

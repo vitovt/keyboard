@@ -174,6 +174,44 @@ $ ./build4ubuntu.sh --install-build-deps
 $ sudo apt install ./path/to/output/*.deb
 ```
 
+Qt 6 Trial on KDE neon
+----------------------
+
+The Qt 6 build uses Plasma's native Qt platform theme and honours its icon and
+colour scheme settings. It needs a Qt 6 build of the Maliit framework: the
+stock Qt 5 framework cannot be linked into the Qt 6 keyboard. The default
+CMake build and `build4ubuntu.sh` still use Qt 5.
+
+On KDE neon, build the test package from this checkout:
+
+```console
+$ sudo apt install build-essential cmake ninja-build curl dpkg-dev gettext pkg-config \
+    libglib2.0-dev libglib2.0-bin libdbus-1-dev libudev-dev libwayland-dev wayland-protocols \
+    libxkbcommon-dev libhunspell-dev qt6-base-dev qt6-base-private-dev \
+    qt6-declarative-dev qt6-multimedia-dev qt6-5compat-dev qt6-wayland-dev
+$ bash build4neon-qt6.sh ~/build/maliit-neon-qt6
+```
+
+Install `libanthy-unicode-dev`, `libchewing3-dev`, and `libpinyin15-dev`
+before building if you need Japanese or Chinese input methods.
+
+The script builds the [Debian Qt 6 Maliit framework port](https://packages.debian.org/sid/libmaliit6-plugins2)
+against Neon's installed Qt. Use the same build directory to reuse the
+compiled files. Install the printed `maliit-keyboard-qt6_*.deb` with
+`sudo apt install /path/to/package.deb`, then select **Maliit (Qt 6 Test)**
+in **System Settings > Keyboard > Virtual Keyboard** in a Wayland session.
+Switch back to **Maliit** to restore the Qt 5 keyboard; the package does not
+replace it. Both builds share the same user settings and layout overrides.
+
+This package targets KDE neon only. Its Wayland shell plugin uses private Qt
+APIs, so rebuild it after a Qt update instead of upgrading or downgrading Qt
+just for Maliit. Haptic feedback still requires the legacy Qt 5 backend; key
+sounds are available in both builds.
+
+Before merging, test showing and hiding the keyboard, mixed Unicode input,
+email/URL/password fields, terminal Ctrl and Paste, layout overrides, live
+light/dark changes, and touchscreen use after suspend.
+
 License
 -------
 
