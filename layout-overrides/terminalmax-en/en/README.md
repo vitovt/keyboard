@@ -70,9 +70,9 @@ keyboard hides, the physical keyboard goes straight to the app again.
 | 3 | Konsole | flick bottom-left → Fn → F10 in htop | htop quits |
 | 4 | Konsole | ?123, `&`, space | `& ` typed, back on ABC |
 | 5 | Kate | real-key-events on. Fn → `>_ on` (turns it off), then Ctrl c / Ctrl v / Ctrl z | copy / paste / undo |
-| 6 | Kate | Fn → F5 with terminal mode off | real F5 key event |
+| 6 | Kate | real-key-events on. Fn → F5 with terminal mode off | real F5 key event |
 | 7 | Kate | flick `,` | `'` typed at once |
-| 8 | Kate | Ctrl, ← · Shift, ← ← | word jump · two characters selected |
+| 8 | Kate | real-key-events on. Ctrl, ← · double-tap ⇧, ← ←, tap ⇧ | word jump · two characters selected |
 | 9 | Konsole | type `i dont` | no suggestions, no underline, no `I don't` |
 | 10 | any | Fn → flick Paste | the Klipper history menu opens |
 
