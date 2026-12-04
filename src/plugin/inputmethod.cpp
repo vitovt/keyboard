@@ -365,7 +365,7 @@ void InputMethod::onEnabledLanguageSettingsChanged()
     }
     // Switch to first language in enabled languages if the currently active
     // language is no longer enabled
-    if (!d->enabledLanguages.contains(d->activeLanguage)) {
+    if (!d->enabledLanguages.isEmpty() && !d->enabledLanguages.contains(d->activeLanguage)) {
         setActiveLanguage(d->enabledLanguages.front());
     }
     Q_EMIT enabledLanguagesChanged(d->enabledLanguages);
@@ -633,11 +633,9 @@ const QString InputMethod::audioFeedbackSound() const
 //! Sets the active language to the next language in the enaabled languages list
 void InputMethod::selectNextLanguage()
 {
-    auto const& langs = enabledLanguages();
-    if (activeLanguage() == langs.back()) {
-        setActiveLanguage(langs.front());
-    } else {
-        setActiveLanguage(langs[langs.indexOf(activeLanguage()) + 1]);
+    const auto langs = enabledLanguages();
+    if (!langs.isEmpty()) {
+        setActiveLanguage(langs.at((langs.indexOf(activeLanguage()) + 1) % langs.size()));
     }
 }
 

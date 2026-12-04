@@ -75,7 +75,11 @@ KeyboardSettings::KeyboardSettings(QObject *parent) :
         setEnabledLanguages(enabled);
     }
     if (activeLanguage() == emoji) {
-        setActiveLanguage(enabled[0]);
+        if (enabled.isEmpty()) {
+            resetActiveLanguage();
+        } else {
+            setActiveLanguage(enabled.front());
+        }
     }
 }
 
