@@ -12,6 +12,10 @@ LanguageKey 1.0 LanguageKey.qml
 OneTwoKey 1.0 OneTwoKey.qml
 ShiftKey 1.0 ShiftKey.qml
 ModifierKey 1.0 ModifierKey.qml
+SequenceKey 1.0 SequenceKey.qml
+InsertKey 1.0 InsertKey.qml
+FunctionKey 1.0 FunctionKey.qml
+TerminalModeKey 1.0 TerminalModeKey.qml
 SymbolShiftKey 1.0 SymbolShiftKey.qml
 CharKey 1.0 CharKey.qml
 KeyPad 1.0 KeyPad.qml
