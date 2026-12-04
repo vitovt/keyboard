@@ -39,7 +39,7 @@ Row {
         width: strip.keyWidth; height: strip.height; visualHeight: strip.height
         fontSize: strip.fontSize; rowMargin: strip.rowMargin
     }
-    ModifierKey {
+    CtrlAltKey {
         modifier: "alt"
         width: strip.keyWidth; height: strip.height; visualHeight: strip.height
         fontSize: strip.fontSize; rowMargin: strip.rowMargin

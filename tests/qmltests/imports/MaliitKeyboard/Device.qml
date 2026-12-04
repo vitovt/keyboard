@@ -11,4 +11,5 @@ QtObject {
     property real popoverTopMargin: 4
     property real rowMarginLandscape: 4
     property real rowMarginPortrait: 4
+    property real row_margin: 0
 }

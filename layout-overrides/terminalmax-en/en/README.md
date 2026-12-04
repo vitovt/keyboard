@@ -13,7 +13,7 @@ with the core terminal keys. Older builds cannot load it.
 | `Keyboard_en_email.qml` | `variant: "email"`: `@` and `.com` |
 | `test-harness/` | Checks the layout without the keyboard, see below |
 
-The core keyboard supplies the rest: `ModifierKey` (Ctrl/Alt), `FunctionKey`,
+The core keyboard supplies the rest: `CtrlAltKey` (Ctrl/Alt), `FunctionKey`,
 `SequenceKey`, `InsertKey`, `TerminalModeKey` and the terminal strip.
 
 ## Layout

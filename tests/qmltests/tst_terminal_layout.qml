@@ -161,5 +161,20 @@ Item {
             tap("←");
             compare(take(), "←|left");
         }
+
+        // Core key names must not clash with the keys/ folders of language plugins
+        function test_8_pluginLayouts() {
+            var loader = findChild(keypad, "characterKeyPadLoader");
+            Keyboard.pluginRoot = Qt.resolvedUrl("../../plugins");
+            var langs = ["en", "ja", "ko", "th"];
+            for (var i = 0; i < langs.length; ++i) {
+                Keyboard.activeLanguage = langs[i];
+                verify(loader.item, langs[i] + " layout loads");
+                verify(!Keyboard.terminalMode, langs[i] + " has no terminal mode");
+            }
+            Keyboard.activeLanguage = "en";
+            Keyboard.pluginRoot = "";
+            verify(loader.item && loader.item.terminalModeSupported);
+        }
     }
 }

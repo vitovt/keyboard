@@ -7,8 +7,10 @@ QtObject {
     property var enabledLanguages: ["en", "uk"]
     property bool enableMagnifier: true
     property string keyboardState: ""
-    // The terminalmax-en override preset
-    property string currentPluginPath: Qt.resolvedUrl("../../../../layout-overrides/terminalmax-en/en")
+    // Empty: the terminalmax-en override preset. Else: <pluginRoot>/<activeLanguage>/qml
+    property string pluginRoot: ""
+    property string currentPluginPath: pluginRoot !== "" ? pluginRoot + "/" + activeLanguage + "/qml"
+                                       : Qt.resolvedUrl("../../../../layout-overrides/terminalmax-en/en")
     property var actionKeyOverride: null
     property bool animationEnabled: false
     function languageIsSupported(l) { return true; }

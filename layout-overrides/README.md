@@ -93,7 +93,7 @@ Path in this repository:
 
 This preset replaces the English layout with one layout for text and for
 the terminal. It needs a keyboard build that contains the core terminal
-keys (`ModifierKey`, `TerminalStrip` and the others). Older builds cannot
+keys (`CtrlAltKey`, `TerminalStrip` and the others). Older builds cannot
 load it.
 
 Features:

@@ -45,7 +45,7 @@ Item {
         value: panel.terminalModeEnabled && panel.terminalModeSupported
     }
 
-    // One-shot Ctrl/Alt (latched); a double tap locks them, see ModifierKey
+    // One-shot Ctrl/Alt (latched); a double tap locks them, see CtrlAltKey
     property bool ctrlLatched: false
     property bool ctrlLocked: false
     property bool altLatched: false
