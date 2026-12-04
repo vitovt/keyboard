@@ -24,6 +24,7 @@
  */
 
 #include <QGuiApplication>
+#include <QLoggingCategory>
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QDir>
 #include <QFileSystemWatcher>
@@ -116,11 +117,12 @@ private:
 };
 #endif
 
+// Qt 6 reads QT_LOGGING_RULES when the first logging category is created, which can
+// be before main(), so setting the variable here has no effect. Filter rules work at
+// any time, and QT_LOGGING_RULES and the user qtlogging.ini still override them.
 void setDefaultLoggingRules()
 {
-    if (!qEnvironmentVariableIsSet("QT_LOGGING_RULES")) {
-        qputenv("QT_LOGGING_RULES", "maliit.connection.wayland.debug=false");
-    }
+    QLoggingCategory::setFilterRules(QStringLiteral("maliit.connection.wayland.debug=false"));
 }
 
 } // namespace
