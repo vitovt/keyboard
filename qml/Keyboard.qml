@@ -149,6 +149,7 @@ Item {
 
                     // Hide thte word ribbon when in emoji or cursor mode
                     visible: !fullScreenItem.cursorSwipe && canvas.wordribbon_visible && keypad.state !== "EMOJI"
+                             && !Keyboard.terminalMode
 
                     anchors.bottom: keyboardComp.top
                     width: parent.width;
@@ -171,6 +172,7 @@ Item {
                     height: 1
                     color: "#888888"
                     anchors.bottom: wordRibbon.visible ? wordRibbon.top : keyboardComp.top
+                    anchors.bottomMargin: keypad.terminalStripHeight
                 }
 
                 Item {
@@ -188,7 +190,7 @@ Item {
                         id: keypad
 
                         anchors.fill: parent
-                        anchors.topMargin: wordRibbon.visible ? 0 : Device.top_margin
+                        anchors.topMargin: wordRibbon.visible || keypad.terminalStripHeight > 0 ? 0 : Device.top_margin
                         anchors.bottomMargin: Device.bottom_margin
                     }
 
@@ -442,9 +444,10 @@ Item {
     function reportKeyboardVisibleRect() {
 
         var vx = 0;
-        var vy = wordRibbon.y;
+        var topBarHeight = wordRibbon.height + keypad.terminalStripHeight;
+        var vy = keyboardComp.y - topBarHeight;
         var vwidth = keyboardSurface.width;
-        var vheight = keyboardComp.height + wordRibbon.height;
+        var vheight = keyboardComp.height + topBarHeight;
 
         var obj = mapFromItem(keyboardSurface, vx, vy, vwidth, vheight);
         // Report visible height of the keyboard to support anchorToKeyboard

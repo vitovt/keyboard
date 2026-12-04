@@ -56,6 +56,9 @@ Item {
     property bool leftSide: false
     property bool rightSide: false
 
+    // Height of the drawn key; the touch area (height) can be larger
+    property real visualHeight: panel.keyHeight
+
     property double rowMargin: fullScreenItem.landscape ? Device.rowMarginLandscape
                                                         : Device.rowMarginPortrait
     property double keyMargin: Device.keyMargins
@@ -129,7 +132,7 @@ Item {
     // maintaining the same visual appearance.
     Item {
         anchors.top: parent.top
-        height: panel.keyHeight
+        height: key.visualHeight
         width: parent.width
 
         ToolButton {
