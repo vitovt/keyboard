@@ -43,7 +43,9 @@ TestCase {
 
     function test_proseKeys() {
         compare(Modifiers.apply("c", "", mods(true, false, false, false)), { text: "Ctrl+C", action: "keysequence" });
-        compare(Modifiers.apply("Z", "", mods(true, false, false, false)), { text: "Ctrl+Shift+Z", action: "keysequence" });
+        // "Z" from the auto-capitals Shift: no Shift in the shortcut
+        compare(Modifiers.apply("C", "", mods(true, false, false, false)), { text: "Ctrl+C", action: "keysequence" });
+        compare(Modifiers.apply("Z", "", mods(true, false, true, false)), { text: "Ctrl+Shift+Z", action: "keysequence" });
         compare(Modifiers.apply("", "space", mods(false, true, false, false)), { text: "Alt+Space", action: "keysequence" });
     }
 
