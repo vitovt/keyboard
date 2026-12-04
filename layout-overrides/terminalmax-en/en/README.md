@@ -29,7 +29,7 @@ q w e r t y u i o p                  1 2 3 4 5 6 7 8 9 0              F1 … F10
 - Flick up on a key types its corner symbol (no long-press wait): `,` → `'`, `.` → `?`, `q` → `1`.
 - Bottom-left key: tap goes to ?123 or ABC. Flick up goes to Fn (from Fn: to ?123).
 - A space on ?123 goes back to ABC.
-- Paste: tap pastes. Flick up sends Meta+V (Klipper clipboard history).
+- Paste: tap pastes. Flick up opens the clipboard history (Klipper, over D-Bus).
 
 ## Terminal mode
 
@@ -67,7 +67,7 @@ While Ctrl is on, the letters show what Ctrl+letter does.
 | 7 | Kate | flick `,` | `'` typed at once |
 | 8 | Kate | Ctrl, ← · Shift, ← ← | word jump · two characters selected |
 | 9 | Konsole | type `i dont` | no suggestions, no underline, no `I don't` |
-| 10 | any | Fn → flick Paste | Klipper history menu opens (or nothing: then Meta+V does not reach KWin) |
+| 10 | any | Fn → flick Paste | the Klipper history menu opens |
 
 ## Test harness
 

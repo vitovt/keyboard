@@ -17,4 +17,6 @@ QtObject {
     function selectNextLanguage() {}
     function hide() {}
     function showSystemSettings() {}
+    property int clipboardHistoryShown: 0
+    function showClipboardHistory() { clipboardHistoryShown++; }
 }

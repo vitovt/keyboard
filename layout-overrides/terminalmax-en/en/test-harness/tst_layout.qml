@@ -69,8 +69,10 @@ Item {
             tap("?123", -1, true); compare(loader.item.page, "FN");
             tap("F10"); tap("Home"); tap("^C"); tap("Tab"); tap("Esc");
             compare(take(), "<xterm F10>| ; Home|keysequence ; \u0003| ; \t| ; Esc|keysequence");
+            var shown = Keyboard.clipboardHistoryShown;
             tap("Paste"); tap("Paste", -1, true);
-            compare(take(), "|paste ; Meta+V|keysequence");
+            compare(take(), "|paste");
+            compare(Keyboard.clipboardHistoryShown, shown + 1);
             tap("Alt"); tap("ABC"); compare(loader.item.page, "ABC"); tap(".");
             compare(take(), "Alt+.|");
         }

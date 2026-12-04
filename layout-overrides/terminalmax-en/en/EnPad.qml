@@ -236,7 +236,7 @@ KeyPad {
                 SequenceKey { label: "PgDn"; sequence: "PgDown"; width: pad.u }
                 SequenceKey { label: "Ins";  width: pad.u }
                 SequenceKey { label: "Del";  width: pad.u }
-                // Flick up: Meta+V, the Klipper clipboard history on Plasma
+                // Flick up: the clipboard history (Klipper) of Plasma
                 ActionKey {
                     width: pad.u
                     label: "Paste"; shifted: label; annotation: "Clip"; textCenterOffset: 0
@@ -244,7 +244,7 @@ KeyPad {
                     onPressed: Feedback.keyPressed()
                     onReleased: {
                         if (flicked)
-                            event_handler.onKeyReleased("Meta+V", "keysequence");
+                            Keyboard.showClipboardHistory();
                         else
                             event_handler.onKeyReleased("", "paste");
                     }
