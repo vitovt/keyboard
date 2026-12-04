@@ -1,0 +1,165 @@
+// Loads the terminalmax-en preset with the real core keys and stub MaliitKeyboard singletons
+import QtQuick 2.4
+import QtQuick.Controls 2.12
+import QtTest 1.0
+import MaliitKeyboard 2.0
+import "../../qml" as Core
+
+Item {
+    id: fullScreenItem
+    width: 1536; height: 700
+    property bool landscape: true
+    property bool cursorSwipe: false
+    property int prevSwipePositionX
+    property int prevSwipePositionY
+    property var timerSwipe: Timer {}
+    function processSwipe(x, y) {}
+    property int reports: 0
+    function reportKeyboardVisibleRect() { reports++; }
+    property var log: []
+    property var event_handler: QtObject {
+        function onKeyPressed(t, a) {}
+        function onKeyReleased(t, a) { fullScreenItem.log.push(t + "|" + a); }
+    }
+    SystemPalette { id: systemPalette }
+    Item {
+        id: canvas
+        property string layoutId
+        property bool extendedKeysShown: false
+        property var languageMenu: QtObject { function open() {} function close() {} }
+    }
+    MouseArea { id: swipeArea }
+    Item { id: keyboardSurface }
+    NumberAnimation { id: bounceBackAnimation }
+
+    Core.KeyboardContainer { id: keypad; anchors.fill: parent; anchors.topMargin: 260 }
+
+    function keys(item, out) {
+        out = out || [];
+        for (var i = 0; i < item.children.length; ++i) {
+            var c = item.children[i];
+            if (c.label !== undefined && c.currentlyPressed !== undefined && shown(c)) out.push(c);
+            keys(c, out);
+        }
+        return out;
+    }
+    function shown(c) { while (c) { if (!c.visible) return false; c = c.parent; } return true; }
+    function key(lbl) {
+        var ks = keys(keypad);
+        for (var i = 0; i < ks.length; ++i) if (ks[i].label === lbl) return ks[i];
+        throw new Error("no key " + lbl);
+    }
+    function take() { var l = log; log = []; return l.join(" ; "); }
+    function texts(item, out) {
+        out = out || [];
+        for (var i = 0; i < item.children.length; ++i) {
+            var c = item.children[i];
+            if (c.text !== undefined && c.visible && typeof c.text === "string" && c.text !== "") out.push(c.text);
+            texts(c, out);
+        }
+        return out;
+    }
+
+    TestCase {
+        name: "TerminalLayout"
+        when: windowShown
+
+        function tap(lbl) { var k = key(lbl); mouseClick(k, k.width / 2, k.height / 2); wait(20); }
+        function flick(lbl) {
+            var k = key(lbl); var x = k.width / 2, y = k.height * 0.8;
+            mousePress(k, x, y); mouseMove(k, x, y - 12); mouseMove(k, x, y - 30); mouseRelease(k, x, y - 30); wait(20);
+        }
+
+        function test_1_loads() {
+            var loader = findChild(keypad, "characterKeyPadLoader");
+            verify(loader.item, "layout loaded");
+            compare(loader.item.page, "ABC");
+            verify(Keyboard.terminalMode, "terminal mode on for text");
+            var strip = findChild(keypad, "terminalStrip");
+            verify(strip.visible);
+            compare(strip.height, Math.round(keypad.keyHeight * 0.5));
+            compare(keypad.terminalStripHeight, strip.height);
+            verify(strip.y < 0, "strip is above the keys");
+            compare(keypad.keyHeight, keypad.height / 4);
+        }
+        function test_2_typing() {
+            log = [];
+            tap("l"); tap("s");
+            compare(take(), "l| ; s|");
+            flick(",");
+            compare(take(), "'|");
+            flick("q");
+            compare(take(), "1|");
+        }
+        function test_3_ctrl() {
+            tap("Ctrl");
+            compare(key("Ctrl•").label, "Ctrl•");
+            verify(texts(key("c")).indexOf("int") >= 0, "ctrl preview shown");
+            tap("c");
+            compare(take(), "\u0003|");
+            compare(key("Ctrl").label, "Ctrl");
+            verify(texts(key("c")).indexOf("int") < 0, "ctrl preview hidden");
+            tap("Ctrl"); tap("←");
+            compare(take(), "\u001bb|");
+        }
+        function test_4_ctrlLock() {
+            wait(500);
+            var k = key("Ctrl");
+            mouseClick(k); mouseClick(k); wait(20);
+            compare(k.label, "Ctrl••");
+            tap("c"); tap("d");
+            compare(take(), "\u0003| ; \u0004|");
+            tap("Ctrl••");
+            compare(k.label, "Ctrl");
+            tap("c");
+            compare(take(), "c|");
+        }
+        function test_5_strip() {
+            tap("Esc"); tap("Tab"); tap("| &");
+            compare(take(), "Esc|keysequence ; \t| ; ||");
+            flick("| &");
+            compare(take(), "&|");
+            tap("Alt"); tap(".");
+            compare(take(), "\u001b.|");
+        }
+        function test_6_pages() {
+            tap("?123");
+            var loader = findChild(keypad, "characterKeyPadLoader");
+            compare(loader.item.page, "SYM");
+            tap("&"); tap(" ");
+            compare(take(), "&| ; |space");
+            compare(loader.item.page, "ABC");
+            flick("?123");
+            compare(loader.item.page, "FN");
+            tap("F10"); tap("Home");
+            compare(take(), "\u001b[21~| ; Home|keysequence");
+            flick("Paste");
+            compare(take(), "Meta+V|keysequence");
+        }
+        function test_7_prose() {
+            var loader = findChild(keypad, "characterKeyPadLoader");
+            if (loader.item.page !== "FN") flick(loader.item.page === "ABC" ? "?123" : "ABC");
+            tap(">_ on");
+            verify(!Keyboard.terminalMode);
+            verify(!findChild(keypad, "terminalStrip").visible);
+            compare(keypad.terminalStripHeight, 0);
+            tap("F5");
+            compare(take(), "F5|keysequence");
+            tap("ABC");
+            tap("Ctrl");
+            verify(texts(key("c")).indexOf("copy") >= 0);
+            tap("c");
+            compare(take(), "Ctrl+C|keysequence");
+            var shiftKey = null, ks = keys(keypad);
+            for (var i = 0; i < ks.length; ++i) if (ks[i].action === "shift") shiftKey = ks[i];
+            mouseClick(shiftKey); wait(20);
+            compare(keypad.activeKeypadState, "SHIFTED");
+            tap("←");
+            compare(take(), "Shift+Left|keysequence");
+            compare(keypad.activeKeypadState, "NORMAL");
+            keypad.activeKeypadState = "SHIFTED"; keypad.autoCapsTriggered = true;
+            tap("←");
+            compare(take(), "←|left");
+        }
+    }
+}
