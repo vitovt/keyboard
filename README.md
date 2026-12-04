@@ -89,8 +89,9 @@ Expected directory structure:
     └── Keyboard_en_url_search.qml
 ```
 
-Only the QML layout files need to be overridden there. The compiled language
-plugin can still come from the system installation.
+Only the layout files belong there. Maliit ignores compiled language plugins
+in the user override directory and loads the matching plugin from the keyboard
+installation. You can remove any old `lib*plugin.so` files from the override.
 
 Important: layout overrides are currently resolved per language directory, not
 per individual file. If `~/.config/maliit/layouts/en` exists, Maliit will use

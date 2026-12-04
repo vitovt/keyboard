@@ -103,6 +103,7 @@ public:
     int previous_position;
 
     QStringList languagesPaths;
+    QStringList languagePluginPaths;
     QString currentPluginPath;
 
     bool animationEnabled = true;
@@ -231,16 +232,22 @@ public:
     void updateLanguagesPaths()
     {
         languagesPaths.clear();
+        languagePluginPaths.clear();
         QString prefix = qgetenv("MALIIT_KEYBOARD_LANGUAGES_PATH");
         if (!prefix.isEmpty()) {
             languagesPaths.append(prefix);
+            languagePluginPaths.append(prefix);
         }
         const QString configLocation = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
         if (!configLocation.isEmpty()) {
             languagesPaths.append(QDir(configLocation).filePath(QStringLiteral("maliit/layouts")));
         }
-        languagesPaths.append(QStringLiteral(MALIIT_KEYBOARD_LANGUAGES_DIR));
-        languagesPaths.append(m_settings.pluginPaths());
+        const QString installRoot = QString::fromLocal8Bit(qgetenv("KEYBOARD_PREFIX_PATH"));
+        const auto packagedAndConfiguredPaths =
+            QStringList{installRoot + QStringLiteral(MALIIT_KEYBOARD_LANGUAGES_DIR)} + m_settings.pluginPaths();
+        languagesPaths.append(packagedAndConfiguredPaths);
+        // Per-user QML overrides can outlive the ABI of the keyboard that created them.
+        languagePluginPaths.append(packagedAndConfiguredPaths);
     }
 
     /*

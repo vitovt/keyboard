@@ -805,7 +805,7 @@ bool InputMethod::languageIsSupported(const QString plugin) {
 
 void InputMethod::onLanguageChanged(const QString &language) {
     Q_D(InputMethod);
-    for (const auto& languagePath : std::as_const(d->languagesPaths)) {
+    for (const auto& languagePath : std::as_const(d->languagePluginPaths)) {
         QFile languagePlugin(languagePath + QDir::separator() + language + QDir::separator() + QStringLiteral("lib%1plugin.so").arg(language));
         if (languagePlugin.exists()) {
             Q_EMIT languagePluginChanged(languagePlugin.fileName(), language);
