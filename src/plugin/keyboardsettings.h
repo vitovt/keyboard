@@ -60,6 +60,7 @@ public:
     bool doubleSpaceFullStop() const;
     bool stayHidden() const;
     bool disableHeight() const;
+    bool realKeyEvents() const;
     QStringList pluginPaths() const;
     double opacity() const;
     QString theme() const;
@@ -79,6 +80,7 @@ Q_SIGNALS:
     void doubleSpaceFullStopChanged(bool);
     void stayHiddenChanged(bool);
     void disableHeightChanged(bool);
+    void realKeyEventsChanged(bool);
     void pluginPathsChanged(QStringList);
     void opacityChanged(double);
     void themeChanged(const QString&);
