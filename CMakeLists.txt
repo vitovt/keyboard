@@ -441,7 +441,7 @@ if(enable-tests)
             MALIIT_PLUGINS_DATADIR=${CMAKE_SOURCE_DIR}/data)
 
     # QML logic tests need qmltestrunner and the QtTest QML module of the same Qt
-    get_target_property(_qmake ${qt}::qmake IMPORTED_LOCATION)
+    get_target_property(_qmake Qt5::qmake IMPORTED_LOCATION)
     execute_process(COMMAND "${_qmake}" -query QT_INSTALL_BINS
             OUTPUT_VARIABLE _qt_bin_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
     execute_process(COMMAND "${_qmake}" -query QT_INSTALL_QML
