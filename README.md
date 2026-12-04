@@ -41,6 +41,8 @@ Compared with upstream `maliit/keyboard`, this fork currently adds:
 - a fallback so the emoji keyboard still works when QML `LocalStorage` fails
 - key hover highlighting
 - a Plasma 6 system settings URL fix
+- live KDE Plasma color-scheme support: the standalone keyboard follows the
+  Colors setting and updates without a restart
 - the missing `de-ch` keyboard layout variant
 - English layout navigation arrows
 - long-press arrow extensions for `Home`, `End`, `PgUp`, and `PgDown`

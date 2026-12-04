@@ -23,12 +23,94 @@
  * SOFTWARE.
  */
 
+#include <QDir>
+#include <QFileSystemWatcher>
 #include <QGuiApplication>
+#include <QPalette>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTimer>
 
 #include <maliit/standaloneinputmethod.h>
 #include <src/plugin/plugin.h>
 
 namespace {
+
+class PlasmaPalette : public QObject
+{
+public:
+    explicit PlasmaPalette(QObject *parent)
+        : QObject(parent)
+        , path(QDir(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation))
+                   .filePath(QStringLiteral("kdeglobals")))
+        , fallback(QGuiApplication::palette())
+    {
+        if (!QString::fromLocal8Bit(qgetenv("XDG_CURRENT_DESKTOP"))
+                 .split(QLatin1Char(':')).contains(QStringLiteral("KDE"), Qt::CaseInsensitive)) {
+            return;
+        }
+
+        timer.setSingleShot(true);
+        timer.setInterval(100);
+        const auto scheduleReload = [this] { timer.start(); };
+        connect(&watcher, &QFileSystemWatcher::fileChanged, this, scheduleReload);
+        connect(&watcher, &QFileSystemWatcher::directoryChanged, this, scheduleReload);
+        connect(&timer, &QTimer::timeout, this, [this] { reload(); });
+        watcher.addPath(QFileInfo(path).absolutePath());
+        reload();
+    }
+
+private:
+    void reload()
+    {
+        // Plasma can replace kdeglobals atomically, removing the file watch.
+        if (QFileInfo::exists(path) && !watcher.files().contains(path)) {
+            watcher.addPath(path);
+        }
+
+        QSettings settings(path, QSettings::IniFormat);
+        settings.sync();
+        if (settings.status() != QSettings::NoError) {
+            return;
+        }
+
+        QPalette palette = fallback;
+        const auto setColor = [&](QPalette::ColorRole role, const char *key) {
+            const auto rgb = settings.value(QString::fromLatin1(key)).toStringList();
+            if (rgb.size() != 3) {
+                return;
+            }
+            int channels[3];
+            for (int i = 0; i < 3; ++i) {
+                bool ok = false;
+                channels[i] = rgb.at(i).toInt(&ok);
+                if (!ok || channels[i] < 0 || channels[i] > 255) {
+                    return;
+                }
+            }
+            palette.setColor(role, QColor(channels[0], channels[1], channels[2]));
+        };
+        setColor(QPalette::Window, "Colors:Window/BackgroundNormal");
+        setColor(QPalette::WindowText, "Colors:Window/ForegroundNormal");
+        setColor(QPalette::Base, "Colors:View/BackgroundNormal");
+        setColor(QPalette::AlternateBase, "Colors:View/BackgroundAlternate");
+        setColor(QPalette::Text, "Colors:View/ForegroundNormal");
+        setColor(QPalette::Button, "Colors:Button/BackgroundNormal");
+        setColor(QPalette::ButtonText, "Colors:Button/ForegroundNormal");
+        setColor(QPalette::Highlight, "Colors:Selection/BackgroundNormal");
+        setColor(QPalette::HighlightedText, "Colors:Selection/ForegroundNormal");
+        setColor(QPalette::ToolTipBase, "Colors:Tooltip/BackgroundNormal");
+        setColor(QPalette::ToolTipText, "Colors:Tooltip/ForegroundNormal");
+        if (palette != QGuiApplication::palette()) {
+            QGuiApplication::setPalette(palette);
+        }
+    }
+
+    const QString path;
+    const QPalette fallback;
+    QFileSystemWatcher watcher;
+    QTimer timer;
+};
 
 void setDefaultLoggingRules()
 {
@@ -45,6 +127,7 @@ int main(int argc, char **argv) {
     setDefaultLoggingRules();
 
     QGuiApplication app(argc, argv);
+    PlasmaPalette plasmaPalette(&app);
 
     MaliitKeyboardPlugin plugin;
     Maliit::StandaloneInputMethod inputMethod(&plugin);

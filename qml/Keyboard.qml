@@ -51,6 +51,11 @@ Item {
     property variant input_method: Keyboard
     property variant event_handler: MaliitEventHandler
 
+    SystemPalette {
+        id: systemPalette
+        colorGroup: SystemPalette.Active
+    }
+
     onXChanged: fullScreenItem.reportKeyboardVisibleRect();
     onYChanged: fullScreenItem.reportKeyboardVisibleRect();
     onWidthChanged: fullScreenItem.reportKeyboardVisibleRect();
@@ -117,6 +122,16 @@ Item {
             Page {
                 id: keyboardSurface
                 objectName: "keyboardSurface"
+
+                palette.window: systemPalette.window
+                palette.windowText: systemPalette.windowText
+                palette.base: systemPalette.base
+                palette.alternateBase: systemPalette.alternateBase
+                palette.text: systemPalette.text
+                palette.button: systemPalette.button
+                palette.buttonText: systemPalette.buttonText
+                palette.highlight: systemPalette.highlight
+                palette.highlightedText: systemPalette.highlightedText
 
                 x:0
                 y:0
@@ -302,13 +317,13 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 visible: parent.enabled
-                color: cursorSwipeArea.selectionMode ? textArea.selectionColor : "#888888"
+                color: cursorSwipeArea.selectionMode ? textArea.selectionColor : systemPalette.base
                 
                 Label {
                     visible: !cursorSwipeArea.pressed
                     horizontalAlignment: Text.AlignHCenter
                     // FIXME: selected font color should differ
-                    color: cursorSwipeArea.selectionMode ? textArea.selectedTextColor : "#313131"
+                    color: cursorSwipeArea.selectionMode ? textArea.selectedTextColor : systemPalette.text
                     wrapMode: Text.WordWrap
                     
                     anchors {
