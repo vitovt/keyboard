@@ -62,17 +62,11 @@ KeyPopover {
         transformOrigin: Item.Bottom
         opacity: animationStep
 
-        // Invisible tooltip to copy the qqc2 style colors from
-        ToolTip {
-            id: tip
-            visible: false
-        }
-
-        color: tip.background.color
+        color: systemPalette.base
         radius: 8 * (0.8)
         border {
-            width: tip.background.border.width
-            color: tip.background.border.color
+            width: 1
+            color: systemPalette.text
         }
 
         onXChanged: {
@@ -97,6 +91,7 @@ KeyPopover {
                 right: parent.right
             }
             text: currentlyAssignedKey ? currentlyAssignedKey.valueToSubmit : ""
+            color: systemPalette.text
             font.weight: Font.Light
             font.pixelSize: panel.keyHeight * 0.6
             verticalAlignment: Text.AlignVCenter
