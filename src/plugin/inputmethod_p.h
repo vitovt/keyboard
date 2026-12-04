@@ -133,12 +133,11 @@ public:
         , previous_position(-1)
     {
 
-        // Set the icon theme to use to an appropriate value.
-        auto style = QQuickStyle::name().toLower();
-        if (style == QStringLiteral("suru")) {
-            QIcon::setThemeName(QStringLiteral("suru"));
-        } else {
-            QIcon::setThemeName(QStringLiteral("breeze"));
+        // Supply icons on minimal systems without overriding the desktop theme.
+        if (QIcon::themeName().isEmpty()) {
+            const auto style = QQuickStyle::name().toLower();
+            QIcon::setThemeName(style == QStringLiteral("suru")
+                                ? QStringLiteral("suru") : QStringLiteral("breeze"));
         }
 
         view = createWindow(host);
