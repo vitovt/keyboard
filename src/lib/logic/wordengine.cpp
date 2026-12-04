@@ -73,44 +73,37 @@ public:
     QString currentPlugin;
     void loadPlugin(QString pluginPath)
     {
+        const auto prefix = qgetenv("KEYBOARD_PREFIX_PATH");
+        const QString defaultPlugin = prefix.isEmpty()
+            ? QStringLiteral(DEFAULT_PLUGIN)
+            : QString::fromLocal8Bit(prefix) + QStringLiteral(DEFAULT_PLUGIN);
+        if (pluginPath == QStringLiteral(DEFAULT_PLUGIN)) {
+            pluginPath = defaultPlugin;
+        }
         if (pluginPath == currentPlugin)
             return;
 
-        delete languagePlugin;
+        languagePlugin = nullptr;
+        currentPlugin.clear();
         pluginLoader.unload();
 
         // to avoid hickups in libpinyin
         QLocale::setDefault(QLocale::c());
         setlocale(LC_NUMERIC, "C");
 
-        if (pluginPath == DEFAULT_PLUGIN) {
-            QString prefix = qgetenv("KEYBOARD_PREFIX_PATH");
-            if (!prefix.isEmpty()) {
-                pluginPath = prefix + QDir::separator() + pluginPath;
-            }
-        }
-
         pluginLoader.setFileName(pluginPath);
-        QObject *plugin = pluginLoader.instance();
-
-        if (plugin) {
-            languagePlugin = qobject_cast<LanguagePluginInterface *>(plugin);
-            if (!languagePlugin) {
-                qCritical() << "wordengine.cpp - loading plugin failed: " + pluginPath;
-
-                // fallback
-                if (pluginPath != DEFAULT_PLUGIN)
-                    loadPlugin(DEFAULT_PLUGIN);
-            } else {
-                qCDebug(maliitKeyboardPluginLog) << "Loaded language plugin" << pluginPath;
-                currentPlugin = pluginPath;
-            }
-        } else {
-            qCritical() << __PRETTY_FUNCTION__ << " Loading plugin failed: " << pluginLoader.errorString();
-            // fallback
-            if (pluginPath != DEFAULT_PLUGIN)
-                loadPlugin(DEFAULT_PLUGIN);
+        languagePlugin = qobject_cast<LanguagePluginInterface *>(pluginLoader.instance());
+        if (languagePlugin) {
+            qCDebug(maliitKeyboardPluginLog) << "Loaded language plugin" << pluginPath;
+            currentPlugin = pluginPath;
+            return;
         }
+
+        qCritical() << "Cannot load language plugin" << pluginPath << pluginLoader.errorString();
+        if (pluginPath == defaultPlugin) {
+            qFatal("Maliit cannot start without its packaged English language plugin.");
+        }
+        loadPlugin(defaultPlugin);
     }
 };
 
