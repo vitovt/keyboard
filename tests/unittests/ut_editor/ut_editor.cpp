@@ -89,6 +89,29 @@ private:
         qRegisterMetaType<WordCandidateList>("WordCandidateList");
     }
 
+    Q_SLOT void testKeySequence()
+    {
+        Editor editor(EditorOptions(), new Model::Text, new Logic::WordEngineProbe);
+        InputMethodHostProbe host;
+        editor.setHost(&host);
+
+        Key shortcut;
+        shortcut.setAction(Key::ActionKeySequence);
+        shortcut.setCommandSequence(QStringLiteral("Ctrl+Shift+Left"));
+        editor.onKeyReleased(shortcut);
+        QCOMPARE(host.keyEventCount(), 2);
+        QCOMPARE(host.lastKeyEventType(), QEvent::KeyRelease);
+        QCOMPARE(host.lastKey(), int(Qt::Key_Left));
+        QCOMPARE(host.lastKeyModifiers(), Qt::ControlModifier | Qt::ShiftModifier);
+        QVERIFY(host.lastKeyText().isEmpty());
+
+        shortcut.setCommandSequence(QStringLiteral("Right"));
+        editor.onKeyReleased(shortcut);
+        QCOMPARE(host.keyEventCount(), 4);
+        QCOMPARE(host.lastKey(), int(Qt::Key_Right));
+        QVERIFY(host.lastKeyText().isEmpty());
+    }
+
     Q_SLOT void testAutoCorrect_data()
     {
         QTest::addColumn<bool>("enable_auto_correct");

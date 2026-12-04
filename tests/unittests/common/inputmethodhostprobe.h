@@ -47,6 +47,8 @@ private:
     QString m_last_preedit_string;
     QEvent::Type m_last_key_event_type = QEvent::None;
     int m_last_key = 0;
+    Qt::KeyboardModifiers m_last_key_modifiers = Qt::NoModifier;
+    QString m_last_key_text;
     int m_key_event_count;
     QList<Maliit::PreeditTextFormat> m_last_preedit_text_format_list;
     int m_last_replace_start;
@@ -76,6 +78,8 @@ public:
 
     QEvent::Type lastKeyEventType() const { return m_last_key_event_type; }
     int lastKey() const { return m_last_key; }
+    Qt::KeyboardModifiers lastKeyModifiers() const { return m_last_key_modifiers; }
+    QString lastKeyText() const { return m_last_key_text; }
     int keyEventCount() const;
     void sendKeyEvent(const QKeyEvent& event, Maliit::EventRequestType);
     QList<Maliit::PreeditTextFormat> lastPreeditTextFormatList() const;

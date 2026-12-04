@@ -108,6 +108,8 @@ void InputMethodHostProbe::sendKeyEvent(const QKeyEvent& event, Maliit::EventReq
 {
     m_last_key_event_type = event.type();
     m_last_key = event.key();
+    m_last_key_modifiers = event.modifiers();
+    m_last_key_text = event.text();
     ++m_key_event_count;
     Q_EMIT keyEventSent();
 }
