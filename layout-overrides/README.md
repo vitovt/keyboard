@@ -85,6 +85,38 @@ layouts and helper QML files from the same `en/` directory.
 After copying the directory, restart Maliit Keyboard or switch away from
 English and back again so the override path is re-evaluated.
 
+### `terminalmax-en`
+
+Path in this repository:
+
+- `layout-overrides/terminalmax-en/en/`
+
+This preset replaces the English layout with one layout for text and for
+the terminal. It needs a keyboard build that contains the core terminal
+keys (`ModifierKey`, `TerminalStrip` and the others). Older builds cannot
+load it.
+
+Features:
+
+- three pages: ABC, one-page `?123`, and `Fn` (F1 to F12, Home, End,
+  PgUp, PgDn, Ins, Del, Paste)
+- terminal mode: the terminal strip replaces the word ribbon, and
+  suggestions, autocorrect, auto capitals and preedit are off
+- one-shot `Ctrl` and `Alt`; a double tap locks them
+- Ctrl/Alt and Shift with the arrow keys (word jump, text selection)
+- flick up on a key types its corner symbol; flick up on the bottom-left
+  key opens `Fn`
+
+See `terminalmax-en/en/README.md` for the details and the tests.
+
+How to activate `terminalmax-en`
+--------------------------------
+
+```console
+$ mkdir -p ~/.config/maliit/layouts
+$ cp -a layout-overrides/terminalmax-en/en ~/.config/maliit/layouts/
+```
+
 ### `ukr-cyrextended`
 
 Path in this repository:

@@ -8,37 +8,39 @@ Item {
     property var extendedShifted
     property bool leftSide: false
     property bool rightSide: false
-    property bool allowPreeditHandler: false
-    property var preeditHandler: null
     property string valueToSubmit: panel.activeKeypadState === "NORMAL" ? label : shifted
     property string action: ""
     property bool noMagnifier: false
     property bool skipAutoCaps: false
     property real textCenterOffset: 0
     property bool overridePressArea: false
+    property bool acceptDoubleClick: false
+    property bool flicked: false
     property string annotation: ""
     property bool isAction: false
     signal pressed()
     signal released()
+    signal keySent(string key)
     width: panel.keyWidth
     height: panel.keyHeight
     // tap(longIdx)         → normal tap (longIdx ≥ 0 selects extended key by index)
     // tap(undefined, true) → flick up (sends extended[0] without a long-press wait)
     function tap(longIdx, flick) {
+        flicked = !!flick;
         pressed();
-        if (overridePressArea) { released(); return; }
+        if (overridePressArea) { released(); flicked = false; return; }
         var v = valueToSubmit;
+        var m = panel.activeKeypadState === "NORMAL" ? extended : extendedShifted;
         if (flick) {
-            var fm = panel.activeKeypadState === "NORMAL" ? extended : extendedShifted;
-            if (fm && fm.length > 0 && typeof fm[0] === "string") v = fm[0];
+            if (m && m.length > 0 && typeof m[0] === "string") v = m[0];
         } else if (longIdx !== undefined && longIdx >= 0) {
-            var m = panel.activeKeypadState === "NORMAL" ? extended : extendedShifted;
             v = m[longIdx];
         }
-        if (panel.activeKeypadState === "SHIFTED") panel.activeKeypadState = "NORMAL";
-        if (allowPreeditHandler && preeditHandler) { preeditHandler.onKeyReleased(v, action); return; }
-        event_handler.onKeyReleased(v, action);
+        if (!skipAutoCaps && panel.activeKeypadState === "SHIFTED") panel.activeKeypadState = "NORMAL";
         released();
+        panel.sendKey(v, action);
+        keySent(v);
+        flicked = false;
     }
     Rectangle {
         anchors.fill: parent; anchors.margins: 3; radius: 4

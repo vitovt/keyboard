@@ -1,3 +1,4 @@
 module MaliitKeyboard
 singleton Feedback 2.0 Feedback.qml
 singleton Device 2.0 Device.qml
+singleton Keyboard 2.0 Keyboard.qml
