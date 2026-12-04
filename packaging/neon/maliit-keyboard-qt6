@@ -2,6 +2,8 @@
 set -eu
 
 prefix=/opt/maliit-keyboard-qt6
+# Keep key outlines visible on Plasma sessions affected by the rendering issue.
+export QT_QUICK_BACKEND="${QT_QUICK_BACKEND-software}"
 export QT_PLUGIN_PATH="$prefix/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 export GSETTINGS_SCHEMA_DIR="$prefix/share/glib-2.0/schemas"
 exec "$prefix/bin/maliit-keyboard" "$@"
