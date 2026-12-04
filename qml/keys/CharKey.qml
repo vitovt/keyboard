@@ -84,6 +84,7 @@ Item {
     /* internal */
     property string __annotationLabelNormal
     property string __annotationLabelShifted
+    property bool __manualShift: false
 
     /**
      * this property specifies if the key can submit its value or not (e.g. when the popover is shown, it does not commit its value)
@@ -326,7 +327,7 @@ Item {
                     return;
                 }
 
-                panel.sendKey(keyToSend, action);
+                panel.sendKey(keyToSend, action, __manualShift);
                 keySent(keyToSend);
             } else if (action == "backspace") {
                 // Send release from backspace if we're swiped out since
@@ -353,6 +354,9 @@ Item {
             magnifier.shown = !noMagnifier && Keyboard.enableMagnifier
 
             Feedback.keyPressed();
+
+            // Read before the autocaps reset below: Shift from auto capitals does not select text
+            __manualShift = panel.activeKeypadState !== "NORMAL" && !panel.autoCapsTriggered;
 
             // Quick workaround to fix initial autocaps - not beautiful, but works
             if(action != "backspace") {

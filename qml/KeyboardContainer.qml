@@ -58,9 +58,10 @@ Item {
         altLocked = false;
     }
 
-    // Sends a released key with the latched modifiers; Shift + arrow selects text
-    function sendKey(text, action) {
-        var shift = Modifiers.isArrow(action) && activeKeypadState !== "NORMAL" && !autoCapsTriggered;
+    // Sends a released key with the latched modifiers. manualShift: Shift is on and
+    // not from auto capitals, so Shift + arrow selects text.
+    function sendKey(text, action, manualShift) {
+        var shift = manualShift === true && Modifiers.isArrow(action);
         var mods = { ctrl: ctrlLatched, alt: altLatched, shift: shift, terminal: Keyboard.terminalMode };
         var modified = Modifiers.apply(text, action, mods);
         if (!modified) {
