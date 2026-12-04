@@ -24,6 +24,8 @@ Item {
     property var content: c1
     property string symbols: "languages/Keyboard_symbols.qml"
     property bool capsLock: false
+    // Layouts that can type for a terminal set this; see panel.terminalModeEnabled
+    property bool terminalModeSupported: false
 
     Column {
         id: c1

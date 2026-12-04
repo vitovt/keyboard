@@ -329,7 +329,7 @@ void InputMethod::onAutoCorrectSettingChanged()
 void InputMethod::onDoubleSpaceSettingChanged()
 {
     Q_D(InputMethod);
-    d->editor.setDoubleSpaceFullStopEnabled(d->m_settings.doubleSpaceFullStop());
+    d->editor.setDoubleSpaceFullStopEnabled(d->m_settings.doubleSpaceFullStop() && !d->terminalMode);
 }
 
 /*!
@@ -341,6 +341,7 @@ void InputMethod::updateAutoCaps()
     Q_D(InputMethod);
     bool enabled = d->m_settings.autoCapitalization();
     enabled &= d->contentType == FreeTextContentType;
+    enabled &= !d->terminalMode;
     bool valid = true;
     bool autocap = d->host->autoCapitalizationEnabled(valid) && d->editor.wordEngine()->languageFeature()->autoCapsAvailable();
     enabled &= autocap;
@@ -502,7 +503,7 @@ void InputMethod::updateWordEngine()
     }
 
     d->editor.clearPreedit();
-    d->editor.wordEngine()->setEnabled( d->wordEngineEnabled );
+    d->editor.wordEngine()->setEnabled(d->wordEngineEnabled && !d->terminalMode);
 }
 
 //! \brief InputMethod::contentType returns the type, of the input field, like free text, email, url
@@ -711,6 +712,29 @@ bool InputMethod::hasSelection() const
 {
     Q_D(const InputMethod);
     return d->hasSelection;
+}
+
+//! \brief Terminal mode turns off the word engine, auto capitals and double-space full stop.
+bool InputMethod::terminalMode() const
+{
+    Q_D(const InputMethod);
+    return d->terminalMode;
+}
+
+void InputMethod::setTerminalMode(bool enabled)
+{
+    Q_D(InputMethod);
+
+    if (d->terminalMode == enabled)
+        return;
+
+    // Keep the word that is being typed: updateWordEngine() clears the preedit.
+    d->editor.commitPreedit();
+    d->terminalMode = enabled;
+    d->editor.setDoubleSpaceFullStopEnabled(d->m_settings.doubleSpaceFullStop() && !enabled);
+    updateWordEngine();
+    updateAutoCaps();
+    Q_EMIT terminalModeChanged(enabled);
 }
 
 void InputMethod::onVisibleRectChanged()
