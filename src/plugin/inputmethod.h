@@ -56,6 +56,7 @@ class InputMethod
     Q_PROPERTY(bool enableMagnifier READ enableMagnifier NOTIFY enableMagnifierChanged)
     Q_PROPERTY(QString keyboardState READ keyboardState WRITE setKeyboardState NOTIFY keyboardStateChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY hasSelectionChanged)
+    Q_PROPERTY(bool terminalMode READ terminalMode WRITE setTerminalMode NOTIFY terminalModeChanged)
     Q_PROPERTY(QString currentPluginPath READ currentPluginPath NOTIFY currentPluginPathChanged)
     Q_PROPERTY(QString preedit READ preedit WRITE replacePreedit NOTIFY preeditChanged)
     Q_PROPERTY(int cursorPosition READ cursorPosition WRITE setCursorPosition NOTIFY cursorPositionChanged)
@@ -127,6 +128,9 @@ public:
 
     bool hasSelection() const;
 
+    bool terminalMode() const;
+    Q_SLOT void setTerminalMode(bool enabled);
+
     const QString currentPluginPath() const;
 
     const QString &preedit();
@@ -168,6 +172,7 @@ Q_SIGNALS:
     void keyboardStateChanged(QString state);
     void keyboardReset();
     void hasSelectionChanged(bool hasSelection);
+    void terminalModeChanged(bool terminalMode);
     void currentPluginPathChanged(QString currentPluginPath);
     void languagePluginChanged(QString pluginPath, QString languageId);
     void preeditChanged(QString preedit);

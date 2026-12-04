@@ -33,6 +33,17 @@ Item {
 
     property Item lastKeyPressed // Used for determining double click validity in PressArea
 
+    // User choice; lives here so that it survives layout reloads
+    property bool terminalModeEnabled: true
+    readonly property bool terminalModeSupported: !!internal.activeKeypad
+                                                  && internal.activeKeypad.terminalModeSupported === true
+
+    Binding {
+        target: Keyboard
+        property: "terminalMode"
+        value: panel.terminalModeEnabled && panel.terminalModeSupported
+    }
+
     state: "CHARACTERS"
 
     function closeExtendedKeys()

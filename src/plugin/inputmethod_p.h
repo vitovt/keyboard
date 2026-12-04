@@ -88,6 +88,7 @@ public:
     Qt::ScreenOrientation appsCurrentOrientation;
     QString keyboardState;
     bool hasSelection;
+    bool terminalMode = false;
 
     QString preedit;
 
