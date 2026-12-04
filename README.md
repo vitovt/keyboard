@@ -145,8 +145,8 @@ Warnings and errors remain visible by default, while Maliit Keyboard debug
 categories are quiet unless explicitly enabled.
 
 The standalone `maliit-keyboard` executable also disables the noisy
-`maliit.connection.wayland.debug` framework category by default when
-`QT_LOGGING_RULES` is not already set.
+`maliit.connection.wayland.debug` framework category by default.
+`QT_LOGGING_RULES` and the user `qtlogging.ini` file can enable it again.
 
 To enable all Maliit Keyboard debug logs for one run:
 
