@@ -1244,9 +1244,10 @@ void AbstractTextEditor::sendKeySequence(const QString &action, const QKeySequen
     for (int i = 0; i < actionSequence.count(); i++) {
         const int key = actionSequence[i] & ~AllModifiers;
         const int modifiers = actionSequence[i] & AllModifiers;
-        QString text("");
-        if (modifiers == Qt::NoModifier || modifiers == Qt::ShiftModifier) {
-            text = QString(key);
+        QString text;
+        if (key >= Qt::Key_Space && key <= 0xffff
+            && (modifiers == Qt::NoModifier || modifiers == Qt::ShiftModifier)) {
+            text = QChar(static_cast<ushort>(key));
         }
         sendKeyPressAndReleaseEvents(key, static_cast<Qt::KeyboardModifiers>(modifiers), text);
     }
