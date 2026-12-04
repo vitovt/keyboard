@@ -18,6 +18,8 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
+# Static keyboard libraries are linked into shared language plugins.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 if(BUILD_WITH_QT6)
     set(qt Qt6)
