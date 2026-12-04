@@ -43,6 +43,8 @@ Item {
 
     property alias acceptDoubleClick: keyMouseArea.acceptDoubleClick
     property alias horizontalSwipe: keyMouseArea.horizontalSwipe
+    // True in released() after a quick upward flick
+    property alias flicked: keyMouseArea.flickedUp
 
     property string action
     property bool noMagnifier: false

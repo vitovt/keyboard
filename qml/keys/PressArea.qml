@@ -178,9 +178,9 @@ MultiPointTouchArea {
             }
         }
 
+        // flickedUp stays set: key handlers for this release run after this one.
         pressed = false;
         held = false;
-        flickedUp = false;
         holdTimer.stop();
     }
 }
