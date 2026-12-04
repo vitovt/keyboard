@@ -21,6 +21,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariant>
 
 /**
  * @brief QGSettings provides access to application settings stored with GSettings.

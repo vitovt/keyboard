@@ -28,7 +28,6 @@
 #include <QDebug>
 #include <QLoggingCategory>
 #include <QCoreApplication>
-#include <QRegExp>
 
 #define MAX_SUGGESTIONS 100
 
@@ -185,21 +184,6 @@ bool PinyinSequenceIterator::operator==(const PinyinSequenceIterator &that) cons
 
 QStringList PinyinAdapter::getCurrentPinyinSequence(const QString &preeditString)
 {
-    // auto oldSequence = m_currentSequence;
-
-    // auto firstAlphabeticIndex = preeditString.indexOf(QRegExp("[a-z]"));
-
-    // if (firstAlphabeticIndex == -1) {
-    //     qCDebug(Pinyin) << "The sequence is completed, ignoring";
-    //     return {};
-    // }
-
-    // auto chineseCharsCount = firstAlphabeticIndex;
-
-    // m_convertedChars = preeditString.mid(0, chineseCharsCount);
-
-    // auto adjustedString = preeditString.mid(chineseCharsCount);
-
     resetSequence();
 
     auto pinyinLength = pinyin_parse_more_full_pinyins(m_instance, preeditString.toUtf8().data());

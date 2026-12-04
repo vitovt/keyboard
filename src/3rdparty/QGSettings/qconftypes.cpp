@@ -58,63 +58,9 @@
  * [*] not strictly an array, but called as such for sake of
  *     consistency with the 'a' appearing in the DBus type system
  *
- * We provide three functions here: the (one-way) mapping from GVariantType to QVariant::Type, plus two helpers
- * for converting GVariant to and from native C++ types.  The signatures of these helpers are decided by the
- * fact that they always need to know the GVariant type information (as discussed above).
- *
- * The three functions should all be kept completely in sync with each other in terms of what types they support
- * and how they elect to map those types.  Not-reached assertions are used in the two value conversion functions
- * in the cases that the type conversion function would have failed (ie: that could should be unreachable).
+ * The conversion functions use the GVariant type information to preserve the
+ * widths and representations of settings values.
  */
-
-QVariant::Type qconf_types_convert(const GVariantType *gtype)
-{
-    switch (g_variant_type_peek_string(gtype)[0]) {
-    case G_VARIANT_CLASS_BOOLEAN:
-        return QVariant::Bool;
-
-    case G_VARIANT_CLASS_BYTE:
-        return QVariant::Char;
-
-    case G_VARIANT_CLASS_INT16:
-        return QVariant::Int;
-
-    case G_VARIANT_CLASS_UINT16:
-        return QVariant::UInt;
-
-    case G_VARIANT_CLASS_INT32:
-        return QVariant::Int;
-
-    case G_VARIANT_CLASS_UINT32:
-        return QVariant::UInt;
-
-    case G_VARIANT_CLASS_INT64:
-        return QVariant::LongLong;
-
-    case G_VARIANT_CLASS_UINT64:
-        return QVariant::ULongLong;
-
-    case G_VARIANT_CLASS_DOUBLE:
-        return QVariant::Double;
-
-    case G_VARIANT_CLASS_STRING:
-        return QVariant::String;
-
-    case G_VARIANT_CLASS_ARRAY:
-        if (g_variant_type_equal(gtype, G_VARIANT_TYPE_STRING_ARRAY))
-            return QVariant::StringList;
-
-        else if (g_variant_type_equal(gtype, G_VARIANT_TYPE_BYTESTRING))
-            return QVariant::ByteArray;
-
-        else if (g_variant_type_equal(gtype, G_VARIANT_TYPE ("a{ss}")))
-            return QVariant::Map;
-
-        // fall through
-    default:
-        return QVariant::Invalid;
-    }
-}
 
 QVariant qconf_types_to_qvariant(GVariant *value)
 {

@@ -109,8 +109,8 @@ private:
         editor->onKeyReleased(backspace);
 
         QCOMPARE(host->keyEventCount(), 2);
-        QCOMPARE(host->lastKeyEvent().type(), QEvent::KeyRelease);
-        QCOMPARE(host->lastKeyEvent().key(), int(Qt::Key_Backspace));
+        QCOMPARE(host->lastKeyEventType(), QEvent::KeyRelease);
+        QCOMPARE(host->lastKey(), int(Qt::Key_Backspace));
 
         QTest::qWait(delay);
 
@@ -190,15 +190,15 @@ private:
 
         QCOMPARE(host->keyEventCount(), 0);
 
-        TestUtils::waitForSignal(host.data(), SIGNAL(keyEventSent(QKeyEvent)));
+        TestUtils::waitForSignal(host.data(), SIGNAL(keyEventSent()));
         QCOMPARE(host->keyEventCount(), 2);
-        QCOMPARE(host->lastKeyEvent().type(), QEvent::KeyRelease);
-        QCOMPARE(host->lastKeyEvent().key(), int(Qt::Key_Backspace));
+        QCOMPARE(host->lastKeyEventType(), QEvent::KeyRelease);
+        QCOMPARE(host->lastKey(), int(Qt::Key_Backspace));
 
-        TestUtils::waitForSignal(host.data(), SIGNAL(keyEventSent(QKeyEvent)));
+        TestUtils::waitForSignal(host.data(), SIGNAL(keyEventSent()));
         QCOMPARE(host->keyEventCount(), 4);
-        QCOMPARE(host->lastKeyEvent().type(), QEvent::KeyRelease);
-        QCOMPARE(host->lastKeyEvent().key(), int(Qt::Key_Backspace));
+        QCOMPARE(host->lastKeyEventType(), QEvent::KeyRelease);
+        QCOMPARE(host->lastKey(), int(Qt::Key_Backspace));
 
         (editor.data()->*finalize)(backspace);
 

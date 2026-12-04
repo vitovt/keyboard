@@ -45,7 +45,8 @@ class InputMethodHostProbe
 private:
     QString m_commit_string_history;
     QString m_last_preedit_string;
-    QKeyEvent m_last_key_event;
+    QEvent::Type m_last_key_event_type = QEvent::None;
+    int m_last_key = 0;
     int m_key_event_count;
     QList<Maliit::PreeditTextFormat> m_last_preedit_text_format_list;
     int m_last_replace_start;
@@ -73,12 +74,13 @@ public:
                            int replace_length,
                            int cursor_pos);
 
-    QKeyEvent lastKeyEvent() const;
+    QEvent::Type lastKeyEventType() const { return m_last_key_event_type; }
+    int lastKey() const { return m_last_key; }
     int keyEventCount() const;
     void sendKeyEvent(const QKeyEvent& event, Maliit::EventRequestType);
     QList<Maliit::PreeditTextFormat> lastPreeditTextFormatList() const;
 
-    Q_SIGNAL void keyEventSent(QKeyEvent ev);
+    Q_SIGNAL void keyEventSent();
 
     // unused reimpl
     int contentType(bool&) override {return 0;}

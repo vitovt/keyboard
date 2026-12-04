@@ -1,17 +1,13 @@
-cmake_minimum_required(VERSION 3.9)
+cmake_minimum_required(VERSION 3.16)
 
 project(maliit-keyboard VERSION 2.3.1)
 
 option(enable-hunspell "Use hunspell for error correction (maliit-keyboard-plugin only)" ON)
 option(enable-tests "Build tests" ON)
+option(BUILD_WITH_QT6 "Build against Qt 6 and the Qt 6 Maliit framework" OFF)
 
 # Install paths
 include(GNUInstallDirs)
-
-if(NOT DEFINED QT5_QML_INSTALL_DIR)
-    set(QT5_QML_INSTALL_DIR "${LIB_INSTALL_DIR}/qt5/qml" CACHE PATH
-            "Installation directory for Qt 5 QML plugins [LIB_INSTALL_DIR/qt5/qml]")
-endif()
 
 set(HUNSPELL_DICT_PATH "/usr/share/hunspell" CACHE PATH "Directory containing hunspell dictionary files")
 set(MALIIT_KEYBOARD_QML_DIR "${CMAKE_INSTALL_LIBDIR}/maliit/keyboard2/qml" CACHE PATH "Directory containing maliit-keyboard QML files")
@@ -23,16 +19,24 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(MaliitPlugins 0.99.1 REQUIRED)
+if(BUILD_WITH_QT6)
+    set(qt Qt6)
+    set(maliit_plugin_dir maliit6)
+    set(logging_category_dir qlogging-categories6)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui DBus Multimedia QuickControls2)
+    find_package(Maliit6Plugins 2.3 REQUIRED)
+else()
+    set(qt Qt5)
+    set(maliit_plugin_dir maliit)
+    set(logging_category_dir qlogging-categories5)
+    find_package(Qt5 5.15 REQUIRED COMPONENTS Core Gui DBus Multimedia QuickControls2)
+    find_package(MaliitPlugins 2.3 REQUIRED)
+    find_package(Qt5Feedback QUIET)
+endif()
 
 find_package(GLib2 REQUIRED)
 find_package(GIO REQUIRED)
 
-find_package(Qt5DBus)
-
-find_package(Qt5QuickControls2 REQUIRED)
-find_package(Qt5Multimedia)
-find_package(Qt5Feedback)
 find_package(Intl REQUIRED)
 
 find_package(AnthyUnicode)
@@ -87,10 +91,10 @@ set(WESTERNSUPPORT_SOURCES
 
 # TODO install logic/languageplugininterface.h and logic/abstractplugininterface.h as HEADERS
 
-set(maliit-keyboard-libraries Qt5::Core)
+set(maliit-keyboard-libraries ${qt}::Core)
 set(maliit-keyboard-definitions HUNSPELL_DICT_PATH="${HUNSPELL_DICT_PATH}"
         MALIIT_GETTEXT_PACKAGE="${PROJECT_NAME}"
-        MALIIT_LOCALE_DIR="${CMAKE_INSTALL_LOCALEDIR}/locale"
+        MALIIT_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
         MALIIT_PLUGINS_DATA_DIR="${CMAKE_INSTALL_PREFIX}/${MALIIT_PLUGINS_DATA_DIR}"
         MALIIT_KEYBOARD_QML_DIR="${CMAKE_INSTALL_PREFIX}/${MALIIT_KEYBOARD_QML_DIR}"
         MALIIT_KEYBOARD_DATA_DIR="${CMAKE_INSTALL_PREFIX}/${MALIIT_KEYBOARD_DATA_DIR}"
@@ -98,6 +102,10 @@ set(maliit-keyboard-definitions HUNSPELL_DICT_PATH="${HUNSPELL_DICT_PATH}"
 set(maliit-keyboard-include-dirs)
 
 if(enable-hunspell)
+    if(BUILD_WITH_QT6)
+        find_package(Qt6 REQUIRED COMPONENTS Core5Compat)
+        list(APPEND maliit-keyboard-libraries Qt6::Core5Compat)
+    endif()
     find_package(Hunspell REQUIRED)
     list(APPEND maliit-keyboard-definitions HAVE_HUNSPELL)
     list(APPEND maliit-keyboard-libraries ${Hunspell_LIBRARIES})
@@ -107,11 +115,11 @@ endif()
 add_library(maliit-keyboard-logging STATIC
         src/logging.cpp
         src/logging.h)
-target_link_libraries(maliit-keyboard-logging PUBLIC Qt5::Core)
+target_link_libraries(maliit-keyboard-logging PUBLIC ${qt}::Core)
 target_include_directories(maliit-keyboard-logging PUBLIC src)
 
 add_library(maliit-keyboard-lib STATIC ${MALIIT_KEYBOARD_LIB_SOURCES})
-target_link_libraries(maliit-keyboard-lib Qt5::Core Maliit::Plugins maliit-keyboard-logging)
+target_link_libraries(maliit-keyboard-lib ${qt}::Core Maliit::Plugins maliit-keyboard-logging)
 target_include_directories(maliit-keyboard-lib PUBLIC src src/lib)
 target_compile_definitions(maliit-keyboard-lib PRIVATE ${maliit-keyboard-definitions})
 
@@ -122,7 +130,7 @@ set(MALIIT_KEYBOARD_VIEW_SOURCES
         src/view/setup.h)
 
 add_library(maliit-keyboard-view STATIC ${MALIIT_KEYBOARD_VIEW_SOURCES})
-target_link_libraries(maliit-keyboard-view Qt5::DBus Maliit::Plugins maliit-keyboard-lib)
+target_link_libraries(maliit-keyboard-view ${qt}::DBus Maliit::Plugins maliit-keyboard-lib)
 target_include_directories(maliit-keyboard-view PUBLIC src)
 
 set(QGSETTINGS_SOURCES
@@ -135,7 +143,7 @@ set(QGSETTINGS_SOURCES
         src/3rdparty/QGSettings/util.h)
 
 add_library(gsettings-qt STATIC ${QGSETTINGS_SOURCES})
-target_link_libraries(gsettings-qt Qt5::Core ${GIO_LIBRARIES})
+target_link_libraries(gsettings-qt ${qt}::Core ${GIO_LIBRARIES})
 target_include_directories(gsettings-qt PUBLIC ${GIO_INCLUDE_DIRS} src/3rdparty)
 target_compile_definitions(gsettings-qt PRIVATE -DQT_NO_KEYWORDS)
 
@@ -159,9 +167,9 @@ set(MALIIT_KEYBOARD_COMMON_SOURCES
         src/plugin/device.h)
 
 add_library(maliit-keyboard-common STATIC ${MALIIT_KEYBOARD_COMMON_SOURCES})
-target_link_libraries(maliit-keyboard-common Qt5::DBus Qt5::QuickControls2 Maliit::Plugins maliit-keyboard-lib maliit-keyboard-view gsettings-qt Qt5::Multimedia maliit-keyboard-logging ${Intl_LIBRARIES})
+target_link_libraries(maliit-keyboard-common ${qt}::DBus ${qt}::QuickControls2 Maliit::Plugins maliit-keyboard-lib maliit-keyboard-view gsettings-qt ${qt}::Multimedia maliit-keyboard-logging ${Intl_LIBRARIES})
 target_include_directories(maliit-keyboard-common PUBLIC src)
-if (Qt5Feedback_FOUND)
+if (NOT BUILD_WITH_QT6 AND Qt5Feedback_FOUND)
     target_link_libraries(maliit-keyboard-common Qt5::Feedback)
     target_compile_definitions(maliit-keyboard-common PUBLIC HAVE_QT5_FEEDBACK)
 endif()
@@ -263,7 +271,7 @@ function(abstract_language_plugin _language _full_language)
     endforeach()
     add_library(${_target}plugin MODULE ${PLUGIN_SOURCES})
     set_target_properties(${_target}plugin PROPERTIES OUTPUT_NAME ${_language}plugin)
-    target_link_libraries(${_target}plugin Qt5::Core Maliit::Plugins maliit-keyboard-common ${abstract_language_plugin_LIBRARIES})
+    target_link_libraries(${_target}plugin ${qt}::Core Maliit::Plugins maliit-keyboard-common ${abstract_language_plugin_LIBRARIES})
     target_include_directories(${_target}plugin PRIVATE src src/lib/logic ${abstract_language_plugin_INCLUDE_DIRS})
     target_compile_definitions(${_target}plugin PRIVATE ${abstract_language_plugin_DEFINITIONS})
     install(TARGETS ${_target}plugin
@@ -367,7 +375,7 @@ install(FILES COPYING COPYING.BSD README.md
         DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/maliit-keyboard)
 
 install(TARGETS maliit-keyboard-plugin maliit-keyboard
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/maliit/plugins
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/${maliit_plugin_dir}/plugins
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 install(DIRECTORY qml/keys qml/languages
@@ -381,7 +389,7 @@ install(FILES data/schemas/org.maliit.keyboard.maliit.gschema.xml
         DESTINATION share/glib-2.0/schemas/)
 
 install(FILES data/maliit-keyboard.categories
-        DESTINATION share/qlogging-categories5)
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/${logging_category_dir})
 
 install(FILES com.github.maliit.keyboard.desktop
         DESTINATION share/applications)
@@ -395,7 +403,7 @@ add_subdirectory(po)
 if(enable-tests)
     enable_testing()
 
-    find_package(Qt5Test)
+    find_package(${qt} REQUIRED COMPONENTS Test)
 
     add_library(test-utils STATIC
             tests/unittests/common/inputmethodhostprobe.cpp
@@ -403,7 +411,7 @@ if(enable-tests)
             tests/unittests/common/utils.cpp
             tests/unittests/common/utils.h)
 
-    target_link_libraries(test-utils PUBLIC Maliit::Plugins Qt5::Core Qt5::Gui Qt5::Test westernsupport)
+    target_link_libraries(test-utils PUBLIC Maliit::Plugins ${qt}::Core ${qt}::Gui ${qt}::Test westernsupport)
     target_include_directories(test-utils PUBLIC tests/unittests tests/unittests/common src src/lib)
 
     function(create_test name)

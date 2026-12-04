@@ -28,6 +28,7 @@
 #include "spellpredictworker.h"
 
 #include <QDebug>
+#include <QRegularExpression>
 
 SpellPredictWorker::SpellPredictWorker(QObject *parent)
     : QObject(parent)
@@ -61,7 +62,8 @@ void SpellPredictWorker::setLanguage(QString locale, QString pluginPath)
 {
     // locale for secondary layouts I.E., dvorak will be formatted as locale@layout, swiss keyboard as "fr-ch"
     // in this case we want to drop the layout portion
-    QStringList tmpLocales = locale.split(QRegExp("(@|\\-)"));
+    static const QRegularExpression layoutSeparator(QStringLiteral("[@-]"));
+    QStringList tmpLocales = locale.split(layoutSeparator);
     QString baseLocale;
     if (tmpLocales.size() > 1) {
         baseLocale = tmpLocales[0];

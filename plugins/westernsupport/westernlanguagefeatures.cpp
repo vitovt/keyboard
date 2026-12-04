@@ -58,7 +58,7 @@ bool WesternLanguageFeatures::activateAutoCaps(const QString &preedit) const
         return false;
     }
 
-    if (sentenceBreak.contains(preedit.mid(preedit.length() - 2, 1)) && preedit.at(preedit.count() - 1).isSpace()) {
+    if (preedit.size() >= 2 && sentenceBreak.contains(preedit.at(preedit.size() - 2)) && preedit.back().isSpace()) {
         return true;
     }
 

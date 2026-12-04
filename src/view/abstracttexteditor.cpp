@@ -41,10 +41,16 @@
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <QGuiApplication>
+#include <QRegularExpression>
 
 namespace MaliitKeyboard {
 
 namespace {
+
+const QRegularExpression wordCharacter(QStringLiteral("\\w"),
+                                       QRegularExpression::UseUnicodePropertiesOption);
+const QRegularExpression wordSeparators(QStringLiteral("[\\s\\d]+"),
+                                        QRegularExpression::UseUnicodePropertiesOption);
 
 QString clipboardTextFromKdeKlipper()
 {
@@ -419,7 +425,7 @@ void AbstractTextEditor::onKeyReleased(const Key &key)
 
         if (d->preedit_enabled) {
             if (!enablePreeditAtInsertion &&
-                    (d->text->surroundingRight().left(1).contains(QRegExp(R"([\w])")) || email_detected)) {
+                    (d->text->surroundingRight().left(1).contains(wordCharacter) || email_detected)) {
                 // We're editing in the middle of a word or entering an email address, so just insert characters directly
                 d->text->appendToPreedit(text);
                 commitPreedit();
@@ -563,14 +569,14 @@ void AbstractTextEditor::onKeyReleased(const Key &key)
         // a separator, and there isn't a separator immediately prior to a ')'
         else if (look_for_a_double_space
                  && not stopSequence.isEmpty()
-                 && textOnLeft.count() >= 2
-                 && textOnLeft.at(textOnLeft.count() - 1).isSpace()
-                 && !textOnLeft.at(textOnLeft.count() - 2).isSpace()
-                 && textOnLeftTrimmed.count() > 0
-                 && !d->word_engine->languageFeature()->isSeparator(textOnLeftTrimmed.at(textOnLeftTrimmed.count() - 1))
+                 && textOnLeft.size() >= 2
+                 && textOnLeft.back().isSpace()
+                 && !textOnLeft.at(textOnLeft.size() - 2).isSpace()
+                 && !textOnLeftTrimmed.isEmpty()
+                 && !d->word_engine->languageFeature()->isSeparator(textOnLeftTrimmed.right(1))
                  && !(textOnLeftTrimmed.endsWith(QLatin1String(")"))
-                      && textOnLeftTrimmed.count() > 1
-                      && d->word_engine->languageFeature()->isSeparator(textOnLeftTrimmed.at(textOnLeftTrimmed.count() - 2)))) {
+                      && textOnLeftTrimmed.size() > 1
+                      && d->word_engine->languageFeature()->isSeparator(textOnLeftTrimmed.at(textOnLeftTrimmed.size() - 2)))) {
             removeTrailingWhitespaces();
             if (!d->word_engine->languageFeature()->commitOnSpace()) {
                 // Commit when inserting a fullstop if we don't insert on spaces
@@ -1242,13 +1248,20 @@ void AbstractTextEditor::sendKeySequence(const QString &action, const QKeySequen
     }
 
     for (int i = 0; i < actionSequence.count(); i++) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        const auto combination = actionSequence[i];
+        const int key = combination.key();
+        const auto modifiers = combination.keyboardModifiers();
+#else
         const int key = actionSequence[i] & ~AllModifiers;
-        const int modifiers = actionSequence[i] & AllModifiers;
-        QString text("");
-        if (modifiers == Qt::NoModifier || modifiers == Qt::ShiftModifier) {
-            text = QString(key);
+        const auto modifiers = static_cast<Qt::KeyboardModifiers>(actionSequence[i] & AllModifiers);
+#endif
+        QString text;
+        if (key >= Qt::Key_Space && key <= 0xffff
+            && (modifiers == Qt::NoModifier || modifiers == Qt::ShiftModifier)) {
+            text = QChar(static_cast<ushort>(key));
         }
-        sendKeyPressAndReleaseEvents(key, static_cast<Qt::KeyboardModifiers>(modifiers), text);
+        sendKeyPressAndReleaseEvents(key, modifiers, text);
     }
 }
 
@@ -1317,15 +1330,15 @@ void AbstractTextEditor::checkPreeditReentry(bool uncommittedDelete)
                 return; // Invalid offset, exit early
             }
         }
-        if(!QRegExp(R"(\W+)").exactMatch(lastChar) && !d->word_engine->languageFeature()->isSymbol(lastChar)) {
-            QStringList leftWords = text()->surroundingLeft().trimmed().split(QRegExp(R"([\s\d]+)"));
+        if(QString(lastChar).contains(wordCharacter) && !d->word_engine->languageFeature()->isSymbol(lastChar)) {
+            QStringList leftWords = text()->surroundingLeft().trimmed().split(wordSeparators);
             int trimDiff = text()->surroundingLeft().size() - text()->surroundingLeft().trimmed().size();
             if(leftWords.last().isEmpty()) {
                 // If removed char was punctuation trimming will result in an empty entry
                 leftWords.removeLast();
                 trimDiff += 1;
             }
-            if(d->text->surroundingRight().left(1).contains(QRegExp(R"([\w])"))) {
+            if(d->text->surroundingRight().left(1).contains(wordCharacter)) {
                 // Don't enter pre-edit in the middle of a word
                 return;
             }
