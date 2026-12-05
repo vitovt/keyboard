@@ -145,6 +145,7 @@ public:
 
     QString surroundingLeft();
     QString surroundingRight();
+    Q_INVOKABLE int graphemesLeftOfCursor() const;
 
     bool isAnimationEnabled();
 

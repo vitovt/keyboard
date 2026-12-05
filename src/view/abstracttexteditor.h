@@ -113,6 +113,7 @@ public:
 
     void checkPreeditReentry(bool uncommittedDelete);
     void commitPreedit();
+    int graphemesLeftOfCursor() const;
 
     Q_SLOT void onKeyPressed(const Key &key);
     Q_SLOT void onKeyReleased(const Key &key);

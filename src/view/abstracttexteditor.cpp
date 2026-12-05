@@ -41,6 +41,7 @@
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <QGuiApplication>
+#include <QTextBoundaryFinder>
 
 namespace MaliitKeyboard {
 
@@ -1038,6 +1039,21 @@ void AbstractTextEditor::autoRepeatWordBackspace()
     }
 
     d->auto_repeat_backspace_timer.start(d->options.backspace_word_interval - d->backspace_word_acceleration);
+}
+
+//! \brief Returns the number of user-visible characters (grapheme clusters) left
+//! of the cursor, preedit included. One Shift+Left selects one of them.
+int AbstractTextEditor::graphemesLeftOfCursor() const
+{
+    Q_D(const AbstractTextEditor);
+
+    const QString left = d->text->surroundingLeft() + d->text->preedit();
+    QTextBoundaryFinder finder(QTextBoundaryFinder::Grapheme, left);
+    int count = 0;
+    while (finder.toNextBoundary() > 0) {
+        ++count;
+    }
+    return count;
 }
 
 /*!

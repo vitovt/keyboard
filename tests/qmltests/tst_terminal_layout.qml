@@ -25,6 +25,7 @@ Item {
     property var event_handler: QtObject {
         function onKeyPressed(t, a) {}
         function onKeyReleased(t, a) { fullScreenItem.log.push(t + "|" + a); }
+        function onKeyExited(t, a) { fullScreenItem.log.push("exit|" + a); }
     }
     SystemPalette { id: systemPalette }
     Item {
@@ -237,6 +238,45 @@ Item {
             mouseRelease(k, x, y); wait(20);
             compare(take(), "");
             fullScreenItem.cursorSwipe = false;
+        }
+
+        // Runs after test_9_spaceSwipe: terminal mode is off. Three characters are left of the cursor.
+        function test_9b_backspaceSwipe() {
+            var k = null, ks = keys(keypad);
+            for (var i = 0; i < ks.length; ++i) if (ks[i].action === "backspace") k = ks[i];
+            var x = k.width / 2, y = k.height / 2;
+            var start = "exit|backspace ; |commit ; ";
+            var prev = "SelectPreviousChar|keysequence", next = "SelectNextChar|keysequence";
+
+            mouseClick(k, x, y); wait(20);
+            compare(take(), "|backspace");
+
+            // The first character at once, then one per Device.gu(1), at most three; back to the right makes it smaller
+            mousePress(k, x, y);
+            mouseMove(k, x - 10, y); mouseMove(k, x - 20, y); mouseMove(k, x - 30, y);
+            mouseMove(k, x - 40, y); mouseMove(k, x - 50, y); mouseMove(k, x - 40, y);
+            mouseRelease(k, x - 40, y); wait(20);
+            compare(take(), start + [prev, prev, prev, next].join(" ; ") + " ; Backspace|keysequence");
+
+            // With no selection left, the release deletes nothing
+            mousePress(k, x, y);
+            mouseMove(k, x - 20, y); mouseMove(k, x - 30, y); mouseMove(k, x - 20, y); mouseMove(k, x - 10, y);
+            mouseMove(k, x + 10, y);
+            mouseRelease(k, x + 10, y); wait(20);
+            compare(take(), start + [prev, prev, next, next].join(" ; "));
+
+            // A move to the right, or a move after the auto repeat starts, is a usual backspace
+            mousePress(k, x, y); mouseMove(k, x + 30, y); mouseRelease(k, x + 30, y); wait(20);
+            compare(take(), "|backspace");
+            mousePress(k, x, y); wait(600); mouseMove(k, x - 30, y); mouseRelease(k, x - 30, y); wait(20);
+            compare(take(), "|backspace");
+
+            // Terminals do not select with Shift+Left
+            keypad.terminalModeEnabled = true;
+            verify(Keyboard.terminalMode);
+            mousePress(k, x, y); mouseMove(k, x - 30, y); mouseRelease(k, x - 30, y); wait(20);
+            compare(take(), "|backspace");
+            keypad.terminalModeEnabled = false;
         }
     }
 }

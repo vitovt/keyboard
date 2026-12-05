@@ -60,11 +60,13 @@ public:
     Q_INVOKABLE void onWordCandidateReleased(QString word, bool userInput);
     Q_INVOKABLE void onKeyPressed(QString label, QString action = QString());
     Q_INVOKABLE void onKeyReleased(QString label, QString action = QString());
+    Q_INVOKABLE void onKeyExited(QString label, QString action = QString());
     Q_INVOKABLE void onQmlCandidateChanged(QStringList words);
 
     // Key signals:
     Q_SIGNAL void keyPressed(const Key &key);
     Q_SIGNAL void keyReleased(const Key &key);
+    Q_SIGNAL void keyExited(const Key &key);
     Q_SIGNAL void wordCandidatePressed(const WordCandidate &candidate);
     Q_SIGNAL void wordCandidateReleased(const WordCandidate &candidate);
 

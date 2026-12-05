@@ -112,6 +112,42 @@ private:
         QVERIFY(host.lastKeyEvent().text().isEmpty());
     }
 
+    // Swipe selection on backspace makes one Shift+Left per user-visible character
+    Q_SLOT void testGraphemesLeftOfCursor()
+    {
+        Model::Text *text = new Model::Text;
+        Editor editor(EditorOptions(), text, new Logic::WordEngineProbe);
+
+        // a b, thumbs up with skin tone, e with combining acute, flag; cursor before x
+        const QString left = QString::fromUtf8("ab\U0001F44D\U0001F3FDe\u0301\U0001F1FA\U0001F1E6");
+        text->setSurrounding(left + QStringLiteral("x"));
+        text->setSurroundingOffset(left.length());
+        QCOMPARE(editor.graphemesLeftOfCursor(), 5);
+
+        text->setPreedit(QStringLiteral("cd"));
+        QCOMPARE(editor.graphemesLeftOfCursor(), 7);
+
+        text->setSurrounding(QString());
+        text->setSurroundingOffset(0);
+        text->setPreedit(QString());
+        QCOMPARE(editor.graphemesLeftOfCursor(), 0);
+    }
+
+    // A swipe on backspace stops its auto repeat before the first deletion
+    Q_SLOT void testKeyExitedCancelsBackspace()
+    {
+        Editor editor(EditorOptions(), new Model::Text, new Logic::WordEngineProbe);
+        InputMethodHostProbe host;
+        editor.setHost(&host);
+
+        Key backspace;
+        backspace.setAction(Key::ActionBackspace);
+        editor.onKeyPressed(backspace);
+        editor.onKeyExited(backspace);
+        QTest::qWait(EditorOptions().backspace_auto_repeat_delay + 200);
+        QCOMPARE(host.keyEventCount(), 0);
+    }
+
     Q_SLOT void testAutoCorrect_data()
     {
         QTest::addColumn<bool>("enable_auto_correct");
