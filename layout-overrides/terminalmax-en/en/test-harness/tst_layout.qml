@@ -79,7 +79,9 @@ Item {
         function test_proseToggle() {
             load("en");
             tap("?123", -1, true);
-            tap(">_ on");
+            tap("⇧Tab");
+            compare(take(), "Shift+Tab|keysequence");
+            panel.terminalModeEnabled = false;
             verify(!Keyboard.terminalMode);
             tap("F5");
             compare(take(), "F5|keysequence");

@@ -22,7 +22,7 @@ The core keyboard supplies the rest: `CtrlAltKey` (Ctrl/Alt), `FunctionKey`,
 ABC                                  ?123 (one page)                 Fn
 q w e r t y u i o p                  1 2 3 4 5 6 7 8 9 0              F1 … F10
  a s d f g h j k l [ ↵ ]              - = [ ] \ ; ' / ` [ ↵ ]          F11 F12 Home End PgUp PgDn Ins Del Paste [ ↵ ]
-⇧ Ctrl z x c v b n m ↑ ⌫             ! @ # $ % & * ( ) ↑ ⌫            ?123 Ctrl Alt Esc Tab >_ ^C ^D ^Z ↑ ⌫
+⇧ Ctrl z x c v b n m ↑ ⌫             ! @ # $ % & * ( ) ↑ ⌫            ?123 Ctrl Alt Esc Tab ⇧Tab ^C ^D ^Z ↑ ⌫
 ?123 🌐 , [ space ] . ← ↓ →          ABC 🌐 , [ space ] . ← ↓ →        ABC 🌐 , [ space ] . ← ↓ →
 ```
 
@@ -37,9 +37,8 @@ q w e r t y u i o p                  1 2 3 4 5 6 7 8 9 0              F1 … F10
   the word ribbon, at half the key height. Suggestions, autocorrect, auto capitals,
   double-space full stop and preedit are off. Flick up or long-press a strip symbol for
   its second symbol.
-- Off: tap `>_` in the strip, or Fn → `>_ on`. The dimmed `>_` stays at the right end of
-  the word ribbon, also when suggestions are off. On again: tap the dimmed `>_`, or
-  Fn → `>_ off`.
+- Off: tap `>_` at the right end of the strip. The strip then shows only the dimmed `>_`
+  next to the word ribbon. Tap it again to turn the mode on.
 - The choice stays when you switch languages. It resets when the keyboard restarts.
 - URL and e-mail fields do not use terminal mode.
 
@@ -71,7 +70,7 @@ keyboard hides, the physical keyboard goes straight to the app again.
 | 2 | Konsole | Ctrl, c · Alt, . · flick `\| &` | `^C` · last argument · `&` |
 | 3 | Konsole | flick bottom-left → Fn → F10 in htop | htop quits |
 | 4 | Konsole | ?123, `&`, space | `& ` typed, back on ABC |
-| 5 | Kate | real-key-events on. Fn → `>_ on` (turns it off), then Ctrl c / Ctrl v / Ctrl z | copy / paste / undo |
+| 5 | Kate | real-key-events on. Tap `>_` (turns it off), then Ctrl c / Ctrl v / Ctrl z | copy / paste / undo |
 | 6 | Kate | real-key-events on. Fn → F5 with terminal mode off | real F5 key event |
 | 7 | Kate | flick `,` | `'` typed at once |
 | 8 | Kate | real-key-events on. Ctrl, ← · double-tap ⇧, ← ←, tap ⇧ | word jump · two characters selected |
