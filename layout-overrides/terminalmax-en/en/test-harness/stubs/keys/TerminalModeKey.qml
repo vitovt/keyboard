@@ -1,6 +1,6 @@
 import QtQuick 2.4
 ActionKey {
-    label: panel.terminalModeEnabled ? ">_ on" : ">_ off"
+    label: ">_"
     shifted: label
     overridePressArea: true
     onPressed: panel.terminalModeEnabled = !panel.terminalModeEnabled

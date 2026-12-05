@@ -16,10 +16,11 @@ import QtQuick 2.4
 
 import MaliitKeyboard 2.0
 
-// Turns terminal mode on or off for all layouts that support it
+// Turns terminal mode on or off for all layouts that support it. Dimmed when off.
 ActionKey {
-    label: panel.terminalModeEnabled ? ">_ on" : ">_ off"
+    label: ">_"
     shifted: label
+    opacity: panel.terminalModeEnabled ? 1 : 0.4
     textCenterOffset: 0
 
     overridePressArea: true
