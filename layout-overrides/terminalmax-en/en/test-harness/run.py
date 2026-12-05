@@ -52,7 +52,10 @@ if variant == "en":
     tap("?123", flick=True); grab("fn"); tap("Alt"); tap("ABC"); tap("."); flush("Fn Alt, ABC . (term)")
     tap("?123", flick=True); tap("F10"); tap("Home"); tap("^C"); tap("Tab"); tap("Esc"); flush("Fn F10 Home ^C Tab Esc (term)")
     tap("Paste"); tap("Paste", flick=True); flush("Fn Paste, flick Paste")
-    tap(">_ on"); tap("F10"); flush("Fn >_ off then F10 (prose)")
+    tap("⇧Tab"); flush("Fn ⇧Tab")
+    # The core terminal strip turns the mode off; the harness has no strip
+    root.setProperty("terminalModeEnabled", False)
+    tap("F10"); flush("Fn F10 (prose)")
     tap("ABC"); grab("abc_prose"); tap("Ctrl"); tap("c"); tap("Ctrl"); tap("z"); flush("Ctrl c, Ctrl z (prose)")
     tap("q", 0); tap("e", 0); flush("long-press q e")
     print("GEOM", call("geometry")[:900])
