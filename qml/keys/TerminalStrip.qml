@@ -70,9 +70,7 @@ Item {
     // On the right, so that Esc is in the corner as on a hardware keyboard
     TerminalModeKey {
         objectName: "terminalModeToggle"
-        label: ">_"
         anchors.right: parent.right
-        opacity: Keyboard.terminalMode ? 1 : 0.4
         width: strip.exitWidth; height: strip.height; visualHeight: strip.height
         fontSize: strip.fontSize; rowMargin: strip.rowMargin
     }
