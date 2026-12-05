@@ -20,7 +20,8 @@ ActionKey {
     property string direction: "left"
 
     width: panel.keyWidth * 0.6
-    annotation: "\u00a0"
+    // Show the long-press function (Home, End, PgUp, PgDn) as a hint
+    annotation: extended[0].label
 
     label: {
         switch (direction) {
@@ -40,7 +41,7 @@ ActionKey {
         case "up":
             return [{ label: "PgUp", action: "pageup" }]
         case "down":
-            return [{ label: "PgDown", action: "pagedown" }]
+            return [{ label: "PgDn", action: "pagedown" }]
         case "right":
             return [{ label: "End", action: "end" }]
         default:
