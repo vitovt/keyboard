@@ -138,6 +138,49 @@ With sound feedback enabled, the Qt 5 build uses a bundled PCM WAV click by
 default. Select a different WAV in Maliit System Settings, or clear the path
 to restore the bundled sound. Changes take effect without restarting Maliit.
 
+User Device Profiles (Keyboard Height)
+--------------------------------------
+
+A device profile sets the keyboard height, the margins and the font sizes. The
+`device` setting selects the profile: `default` or `tablet`. The keyboard looks
+for `<profile>.json` in `~/.local/share/maliit/keyboard2/devices/` first, then in
+the installed profiles:
+
+```text
+/usr/share/maliit/keyboard2/devices/                    (Qt 5 package)
+/opt/maliit-keyboard-qt6/share/maliit/keyboard2/devices/ (Qt 6 package)
+```
+
+The keyboard height is a fraction of the screen height:
+
+- `keyboardHeightPortrait`: `0.30` in `default`, `0.31` in `tablet`
+- `keyboardHeightLandscape`: `0.39` in `default`, `0.34` in `tablet`
+
+The key height is the keyboard height divided by the number of rows, so all
+keys and the terminal strip become lower together. The fonts do not change.
+
+Example: make the `tablet` keyboard 80 % of its height:
+
+```console
+$ mkdir -p ~/.local/share/maliit/keyboard2/devices
+$ sed -e 's/"keyboardHeightPortrait": 0.31/"keyboardHeightPortrait": 0.25/' \
+      -e 's/"keyboardHeightLandscape": 0.34/"keyboardHeightLandscape": 0.27/' \
+      /usr/share/maliit/keyboard2/devices/tablet.json \
+      > ~/.local/share/maliit/keyboard2/devices/tablet.json
+$ gsettings get org.maliit.keyboard.maliit device
+'tablet'
+```
+
+Copy the complete profile file. A value that is not in the user file does not
+come from the installed profile; the keyboard uses its built-in default.
+
+Restart the keyboard to apply the change. To go back to the installed profile,
+remove the user file and restart the keyboard:
+
+```console
+$ rm ~/.local/share/maliit/keyboard2/devices/tablet.json
+```
+
 Debug Logging
 -------------
 
