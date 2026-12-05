@@ -13,5 +13,8 @@
   <provides>
     <binary>maliit-keyboard</binary>
   </provides>
+  <releases>
+    <release version="2.4.0" date="2026-12-05"/>
+  </releases>
 </component>
 

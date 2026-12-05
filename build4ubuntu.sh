@@ -303,12 +303,13 @@ main() {
 
     cd "$source_tree"
 
-    local base_version
-    base_version="$(dpkg-parsechangelog -SVersion)"
-    [[ -n "$base_version" ]] || fail "Could not read Debian package version from changelog"
+    # The fork version, not the version of the downloaded Debian source package
+    local fork_version
+    fork_version="$(sed -n 's/^project(maliit-keyboard VERSION \([0-9.]*\))$/\1/p' CMakeLists.txt)"
+    [[ -n "$fork_version" ]] || fail "Could not read the project version from CMakeLists.txt"
 
     local custom_version
-    custom_version="${base_version}+vitovt1+git${fork_short_sha}"
+    custom_version="${fork_version}-0+vitovt1+git${fork_short_sha}"
 
     log "Updating Debian changelog to ${custom_version}"
     DEBEMAIL="${DEBEMAIL:-local@localhost}" DEBFULLNAME="${DEBFULLNAME:-Local Builder}" \

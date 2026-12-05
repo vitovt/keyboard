@@ -95,7 +95,8 @@ rmdir -- "$stage/debian"
 arch=$(dpkg --print-architecture)
 git_rev=$(git -C "$repo" rev-parse --short HEAD)
 commit_count=$(git -C "$repo" rev-list --count HEAD)
-version="2.3.1+qt$qt_version+git$commit_count.$git_rev"
+keyboard_version=$(sed -n 's/^project(maliit-keyboard VERSION \([0-9.]*\))$/\1/p' "$repo/CMakeLists.txt")
+version="${keyboard_version:?cannot read the version from CMakeLists.txt}+qt$qt_version+git$commit_count.$git_rev"
 printf '%s\n' \
     'Package: maliit-keyboard-qt6' "Version: $version" "Architecture: $arch" \
     'Maintainer: Maliit Keyboard Community Fork <vitovt@users.noreply.github.com>' \

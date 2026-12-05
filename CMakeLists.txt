@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(maliit-keyboard VERSION 2.3.1)
+project(maliit-keyboard VERSION 2.4.0)
 
 option(enable-hunspell "Use hunspell for error correction (maliit-keyboard-plugin only)" ON)
 option(enable-tests "Build tests" ON)
