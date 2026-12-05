@@ -311,9 +311,10 @@ APIs, so rebuild it after a Qt update instead of upgrading or downgrading Qt
 just for Maliit. Haptic feedback still requires the legacy Qt 5 backend; key
 sounds are available in both builds.
 
-Before merging, test showing and hiding the keyboard, mixed Unicode input,
-email/URL/password fields, terminal Ctrl and Paste, layout overrides, live
-light/dark changes, and touchscreen use after suspend.
+After each rebuild, test showing and hiding the keyboard, mixed Unicode input,
+email/URL/password fields, terminal Ctrl and Paste, the space and backspace
+swipes, layout overrides, live light/dark changes, and touchscreen use after
+suspend.
 
 License
 -------
