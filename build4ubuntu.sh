@@ -6,7 +6,8 @@ PACKAGE_NAME="maliit-keyboard"
 #FORK_URL="https://github.com/cwt/maliit-keyboard-robust.git"
 #FORK_URL="https://github.com/snetsplit/keyboard.git"
 #FORK_URL="https://github.com/vitovt/keyboard/tree/dev-kcm_module"
-FORK_URL="https://github.com/vitovt/keyboard.git"
+FORK_URL="${FORK_URL:-https://github.com/vitovt/keyboard.git}"
+FORK_REF="${FORK_REF:-}"
 DEFAULT_BUILD_ROOT="${HOME}/build/maliit-vitovt"
 INSTALL_BUILD_DEPS=0
 BUILD_ROOT=""
@@ -33,6 +34,17 @@ Options:
                             the script updates it instead of cloning again.
   --install-build-deps      Run sudo apt-get build-dep -y maliit-keyboard
   -h, --help                Show this help
+
+Environment:
+  FORK_URL                  Git repository to build from. Default:
+                            https://github.com/vitovt/keyboard.git
+                            A local path builds committed changes without
+                            a push.
+  FORK_REF                  Branch to build. Default: the branch in a
+                            .../tree/BRANCH URL, else the default branch.
+
+Example: build the local master branch:
+  FORK_URL=~/src/maliit-keyboard FORK_REF=master build4ubuntu.sh
 
 The script does not install the resulting packages.
 EOF
@@ -148,7 +160,7 @@ update_or_clone_source_tree() {
         rm -rf "$source_tree"
     fi
 
-    log "Cloning fork from GitHub"
+    log "Cloning fork from $clone_url"
     if [[ -n "$fork_ref" ]]; then
         log "Using fork branch: $fork_ref"
         git clone --depth 1 --branch "$fork_ref" "$clone_url" "$source_tree"
@@ -274,7 +286,7 @@ main() {
     local fork_ref
     mapfile -t fork_source < <(resolve_fork_source "$FORK_URL")
     fork_clone_url="${fork_source[0]}"
-    fork_ref="${fork_source[1]}"
+    fork_ref="${FORK_REF:-${fork_source[1]}}"
 
     update_or_clone_source_tree "$fork_clone_url" "$fork_ref" "$source_tree"
     restore_debian_packaging "$source_tree" "$debian_cache"
