@@ -19,4 +19,6 @@ QtObject {
     function showSystemSettings() {}
     property int clipboardHistoryShown: 0
     function showClipboardHistory() { clipboardHistoryShown++; }
+    property int graphemesLeft: 3
+    function graphemesLeftOfCursor() { return graphemesLeft; }
 }

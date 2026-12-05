@@ -50,6 +50,10 @@ Compared with upstream `maliit/keyboard`, this fork currently adds:
 - a quick cursor swipe on the space key: move the finger at once (no hold),
   and the cursor follows it in all four directions; Shift + swipe selects text.
   Press and hold still opens the full cursor mode
+- swipe deletion on the backspace key: swipe to the left to select text left
+  of the cursor, back to the right to make the selection smaller; the release
+  deletes the selection, and with no selection it deletes nothing. Not in
+  terminal mode
 - per-user layout overrides from `~/.config/maliit/layouts`
 
 Community Sources Incorporated

@@ -816,6 +816,13 @@ QString InputMethod::surroundingLeft()
     return d->editor.text()->surroundingLeft();
 }
 
+//! \brief For swipe selection: the number of Shift+Left steps that select text.
+int InputMethod::graphemesLeftOfCursor() const
+{
+    Q_D(const InputMethod);
+    return d->editor.graphemesLeftOfCursor();
+}
+
 QString InputMethod::surroundingRight()
 {
     Q_D(InputMethod);

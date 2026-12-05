@@ -74,6 +74,19 @@ void EventHandler::onKeyPressed(QString label, QString action)
     Q_EMIT keyPressed(key);
 }
 
+//! \brief The press of a key ends without its release, for example when a swipe starts on it.
+//! For backspace, this stops the auto repeat without a deletion.
+void EventHandler::onKeyExited(QString label, QString action)
+{
+    Key key;
+    key.setLabel(label);
+
+    if (action == QLatin1String("backspace"))
+        key.setAction(Key::ActionBackspace);
+
+    Q_EMIT keyExited(key);
+}
+
 void EventHandler::onKeyReleased(QString label, QString action)
 {
     Key key;
