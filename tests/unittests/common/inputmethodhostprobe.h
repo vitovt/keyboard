@@ -49,6 +49,8 @@ private:
     int m_key_event_count;
     QList<Maliit::PreeditTextFormat> m_last_preedit_text_format_list;
     int m_last_replace_start;
+    int m_last_commit_replace_start = 0;
+    int m_last_commit_replace_length = 0;
     int m_last_replace_length;
     int m_last_cursor_pos;
     bool m_preedit_string_sent;
@@ -62,6 +64,8 @@ public:
                           int replace_length,
                           int cursor_pos);
 
+    int lastCommitReplaceStart() const { return m_last_commit_replace_start; }
+    int lastCommitReplaceLength() const { return m_last_commit_replace_length; }
     QString lastPreeditString() const;
     int lastReplaceStart() const;
     int lastReplaceLength() const;

@@ -75,7 +75,7 @@ void Editor::sendPreeditString(const QString &preedit,
                               replacement.length, replacement.cursor_position);
 }
 
-void Editor::sendCommitString(const QString &commit)
+void Editor::sendCommitString(const QString &commit, int replaceBefore)
 {
     if (not m_host) {
         qWarning() << __PRETTY_FUNCTION__
@@ -83,7 +83,7 @@ void Editor::sendCommitString(const QString &commit)
         return;
     }
 
-    m_host->sendCommitString(commit);
+    m_host->sendCommitString(commit, -replaceBefore, replaceBefore);
 }
 
 void Editor::sendKeyEvent(const QKeyEvent &ev)

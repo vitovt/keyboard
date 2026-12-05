@@ -54,10 +54,10 @@ void InputMethodHostProbe::sendCommitString(const QString &string,
                                             int replace_length,
                                             int cursor_pos)
 {
-    Q_UNUSED(replace_start)
-    Q_UNUSED(replace_length)
     Q_UNUSED(cursor_pos)
 
+    m_last_commit_replace_start = replace_start;
+    m_last_commit_replace_length = replace_length;
     m_commit_string_history.append(string);
 }
 

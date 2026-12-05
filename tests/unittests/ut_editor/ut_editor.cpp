@@ -178,6 +178,30 @@ private:
         QCOMPARE(host.commitStringHistory(), expected_commit_history);
     }
 
+    // The full stop must replace the space in the same step as the commit. A Backspace
+    // key event can reach the app after the commit, and the full stop came after the space.
+    Q_SLOT void testDoubleSpaceFullStopReplacesSpace()
+    {
+        Logic::WordEngineProbe *word_engine = new Logic::WordEngineProbe;
+        Editor editor(EditorOptions(), new Model::Text, word_engine);
+
+        InputMethodHostProbe host;
+        editor.wordEngine()->setEnabled(true);
+        editor.setHost(&host);
+
+        initializeWordEngine(word_engine);
+
+        editor.setPreeditEnabled(true);
+        editor.setDoubleSpaceFullStopEnabled(true);
+
+        appendInput(&editor, QStringLiteral("Hello  "));
+
+        QCOMPARE(host.commitStringHistory(), QStringLiteral("Hello . "));
+        QCOMPARE(host.lastCommitReplaceStart(), -1);
+        QCOMPARE(host.lastCommitReplaceLength(), 1);
+        QCOMPARE(host.keyEventCount(), 0);
+    }
+
     Q_SLOT void testAutoCaps_data()
     {
         QTest::addColumn<bool>("enable_auto_correct");

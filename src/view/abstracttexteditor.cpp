@@ -105,9 +105,11 @@ QString clipboardTextFromKdeKlipper()
 //! ignored if its value is lesser than zero. Otherwise it describes a
 //! position of cursor relatively to the beginning of preedit.
 
-//! \fn void AbstractTextEditor::sendCommitString(const QString &commit)
+//! \fn void AbstractTextEditor::sendCommitString(const QString &commit, int replaceBefore)
 //! \brief Commits a string to application.
 //! \param commit String to be commited in place of preedit.
+//! \param replaceBefore Number of characters before the cursor that the commit replaces,
+//! in the same step as the commit.
 //!
 //! Implementations of this method should discard current preedit and
 //! commit given \a commit in its place.
@@ -233,6 +235,7 @@ public:
     QString ignore_next_surrounding_text;
     bool look_for_a_double_space;
     bool look_for_a_triple_space;
+    int replace_before_next_commit;
     bool double_space_full_stop_enabled;
     bool editing_middle_of_text;
     QString appendix_for_previous_preedit;
@@ -265,6 +268,7 @@ AbstractTextEditorPrivate::AbstractTextEditorPrivate(const EditorOptions &new_op
     , ignore_next_surrounding_text()
     , look_for_a_double_space(false)
     , look_for_a_triple_space(false)
+    , replace_before_next_commit(0)
     , double_space_full_stop_enabled(false)
     , editing_middle_of_text(false)
     , appendix_for_previous_preedit()
@@ -952,24 +956,33 @@ void AbstractTextEditor::commitPreedit()
         return;
     }
 
-    sendCommitString(d->text->preedit());
+    sendCommitString(d->text->preedit(), d->replace_before_next_commit);
+    d->replace_before_next_commit = 0;
     d->text->commitPreedit();
     d->word_engine->clearCandidates();
 }
 
+//! \brief Removes the whitespace before the cursor. Callers commit the preedit next.
+//! Whitespace in the preedit goes at once. Whitespace in the app text is replaced by
+//! the next commit in the same step: Backspace key events can reach the app after
+//! the commit, which put the full stop of a double space after the space.
 void AbstractTextEditor::removeTrailingWhitespaces()
 {
     Q_D(AbstractTextEditor);
 
-    const QString textOnLeft = d->text->surroundingLeft() + d->text->preedit();
-
-    QString::const_iterator begin = textOnLeft.cbegin();
-    QString::const_iterator i = textOnLeft.cend();
-    while (i != begin) {
-        --i;
-        if (!i->isSpace()) break;
+    while (!d->text->preedit().isEmpty() && d->text->preedit().back().isSpace()) {
         singleBackspace();
     }
+    if (!d->text->preedit().isEmpty()) {
+        return;
+    }
+
+    const QString textOnLeft = d->text->surroundingLeft();
+    int count = 0;
+    while (count < textOnLeft.size() && textOnLeft.at(textOnLeft.size() - 1 - count).isSpace()) {
+        ++count;
+    }
+    d->replace_before_next_commit = count;
 }
 
 // TODO: this implementation does not take into account following features:
