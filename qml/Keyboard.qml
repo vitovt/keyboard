@@ -546,36 +546,31 @@ Item {
         event_handler.onKeyReleased("Cut", "keysequence");
     }
 
-    function processSwipe(positionX, positionY) {
+    // Sends one cursor step for each Device.gu(1) across and Device.gu(4) up or down.
+    // send(direction) sends a step; the default moves or selects in cursor swipe mode.
+    function processSwipe(positionX, positionY, send) {
+        send = send || cursorSwipeStep;
         if (positionX < prevSwipePositionX - Device.gu(1)) {
-            if(cursorSwipeArea.selectionMode){
-                selectLeft();
-            }else{
-                sendLeftKey();
-            }
+            send("left");
             prevSwipePositionX = positionX
         } else if (positionX > prevSwipePositionX + Device.gu(1)) {
-            if(cursorSwipeArea.selectionMode){
-                selectRight();
-            }else{
-                sendRightKey();
-            }
+            send("right");
             prevSwipePositionX = positionX
         }
         if (positionY < prevSwipePositionY - Device.gu(4)) {
-            if(cursorSwipeArea.selectionMode){
-                selectUp();
-            }else{
-                sendUpKey();
-            }
+            send("up");
             prevSwipePositionY = positionY
         } else if (positionY > prevSwipePositionY + Device.gu(4)) {
-            if(cursorSwipeArea.selectionMode){
-                selectDown();
-            }else{
-                sendDownKey();
-            }
+            send("down");
             prevSwipePositionY = positionY
+        }
+    }
+
+    function cursorSwipeStep(direction) {
+        if (cursorSwipeArea.selectionMode) {
+            ({ left: selectLeft, right: selectRight, up: selectUp, down: selectDown })[direction]();
+        } else {
+            event_handler.onKeyReleased("", direction);
         }
     }
 

@@ -21,6 +21,7 @@ import QtQuick.Window 2.12
 import MaliitKeyboard 2.0
 
 import "languages.js" as Languages
+import "modifiers.js" as Modifiers
 
 ActionKey {
     id: spaceKey
@@ -54,7 +55,54 @@ ActionKey {
         id: swipeArea
         anchors.fill: parent
 
+        // Quick cursor swipe: a horizontal move of Device.gu(2) starts it before the
+        // press-and-hold cursor mode. Then the cursor follows the finger in all four
+        // directions, also outside the space key, until the release. A Shift that the
+        // user pressed selects text. A release does not type a space.
+        property bool quickSwipe: false
+        property bool quickSelect: false
+        property real startX
+
+        // Keep the touch when the finger leaves the space key, also downwards
+        preventStealing: quickSwipe
+
+        function sendStep(direction) {
+            var modified = Modifiers.apply("", direction, { ctrl: false, alt: false, shift: quickSelect,
+                                                           terminal: Keyboard.terminalMode });
+            if (modified) {
+                event_handler.onKeyReleased(modified.text, modified.action);
+            } else {
+                event_handler.onKeyReleased("", direction);
+            }
+        }
+
+        function track() {
+            if (fullScreenItem.cursorSwipe) {
+                fullScreenItem.processSwipe(mouseX, mouseY);
+                return;
+            }
+            if (!pressed) {
+                return;
+            }
+            if (!quickSwipe && Math.abs(mouseX - startX) > Device.gu(2)) {
+                quickSwipe = true;
+                quickSelect = panel.activeKeypadState !== "NORMAL" && !panel.autoCapsTriggered;
+                // The gesture uses up a one-shot Shift; Caps Lock stays
+                if (quickSelect && panel.activeKeypadState === "SHIFTED") {
+                    panel.activeKeypadState = "NORMAL";
+                }
+                fullScreenItem.prevSwipePositionX = mouseX;
+                fullScreenItem.prevSwipePositionY = mouseY;
+            }
+            if (quickSwipe) {
+                fullScreenItem.processSwipe(mouseX, mouseY, sendStep);
+            }
+        }
+
         onPressAndHold: {
+            if (quickSwipe) {
+                return;
+            }
             fullScreenItem.prevSwipePositionX = mouseX
             fullScreenItem.prevSwipePositionY = mouseY
             fullScreenItem.cursorSwipe = true
@@ -65,10 +113,15 @@ ActionKey {
             Feedback.keyPressed()
             spaceKey.currentlyPressed = true
             fullScreenItem.timerSwipe.stop()
+            quickSwipe = false
+            startX = mouseX
         }
         onReleased: {
             if (fullScreenItem.cursorSwipe) {
                 fullScreenItem.timerSwipe.restart()
+            } else if (quickSwipe) {
+                quickSwipe = false
+                spaceKey.currentlyPressed = false
             } else {
                 spaceKey.currentlyPressed = false
                 panel.sendKey("", "space")
@@ -78,12 +131,13 @@ ActionKey {
                 }
             }
         }
-
-        onMouseXChanged: {
-            if (fullScreenItem.cursorSwipe) {
-                fullScreenItem.processSwipe(mouseX, mouseY);
-            }
+        onCanceled: {
+            quickSwipe = false
+            spaceKey.currentlyPressed = false
         }
+
+        onMouseXChanged: track()
+        onMouseYChanged: track()
     }
 
 }

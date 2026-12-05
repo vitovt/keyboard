@@ -47,6 +47,9 @@ Compared with upstream `maliit/keyboard`, this fork currently adds:
 - English layout navigation arrows
 - long-press arrow extensions for `Home`, `End`, `PgUp`, and `PgDn`, with
   hint labels on the arrow keys
+- a quick cursor swipe on the space key: move the finger at once (no hold),
+  and the cursor follows it in all four directions; Shift + swipe selects text.
+  Press and hold still opens the full cursor mode
 - per-user layout overrides from `~/.config/maliit/layouts`
 
 Community Sources Incorporated

@@ -13,7 +13,12 @@ Item {
     property int prevSwipePositionX
     property int prevSwipePositionY
     property var timerSwipe: Timer {}
-    function processSwipe(x, y) {}
+    // The steps of Keyboard.qml for the quick swipe of the space key, which passes send
+    function processSwipe(x, y, send) {
+        if (!send) return;
+        if (Math.abs(x - prevSwipePositionX) > Device.gu(1)) { send(x < prevSwipePositionX ? "left" : "right"); prevSwipePositionX = x; }
+        if (Math.abs(y - prevSwipePositionY) > Device.gu(4)) { send(y < prevSwipePositionY ? "up" : "down"); prevSwipePositionY = y; }
+    }
     property int reports: 0
     function reportKeyboardVisibleRect() { reports++; }
     property var log: []
@@ -196,6 +201,42 @@ Item {
             Keyboard.activeLanguage = "en";
             Keyboard.pluginRoot = "";
             verify(loader.item && loader.item.terminalModeSupported);
+        }
+
+        // Terminal mode is off since test_7, so Shift + arrow selects
+        function test_9_spaceSwipe() {
+            var k = key(" "), x = k.width / 2, y = k.height / 2;
+            tap(" ");
+            compare(take(), "|space");
+
+            // Less than Device.gu(2) across: still a space
+            mousePress(k, x, y); mouseMove(k, x + 10, y); mouseRelease(k, x + 10, y); wait(20);
+            compare(take(), "|space");
+
+            // A quick swipe moves at once, also down and outside the key; a long hold does not start cursor mode
+            mousePress(k, x, y);
+            mouseMove(k, x + 20, y); mouseMove(k, x + 30, y); mouseMove(k, x + 40, y);
+            mouseMove(k, x + 40, y + 40); mouseMove(k, x + 40, k.height + 50);
+            wait(1200);
+            verify(!fullScreenItem.cursorSwipe);
+            mouseRelease(k, x + 40, k.height + 50); wait(20);
+            compare(take(), "|right ; |right ; |down ; |down");
+
+            // Shift + swipe selects, and the gesture uses up the one-shot Shift
+            var shiftKey = null, ks = keys(keypad);
+            for (var i = 0; i < ks.length; ++i) if (ks[i].action === "shift") shiftKey = ks[i];
+            mouseClick(shiftKey); wait(20);
+            compare(keypad.activeKeypadState, "SHIFTED");
+            mousePress(k, x, y); mouseMove(k, x - 20, y); mouseMove(k, x - 30, y); mouseRelease(k, x - 30, y); wait(20);
+            compare(take(), "Shift+Left|keysequence");
+            compare(keypad.activeKeypadState, "NORMAL");
+
+            // Hold without a move: the cursor mode as before
+            mousePress(k, x, y); wait(1200);
+            verify(fullScreenItem.cursorSwipe);
+            mouseRelease(k, x, y); wait(20);
+            compare(take(), "");
+            fullScreenItem.cursorSwipe = false;
         }
     }
 }
