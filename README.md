@@ -183,6 +183,13 @@ $ ./build4ubuntu.sh --install-build-deps
 $ sudo apt install ./path/to/output/*.deb
 ```
 
+To build from a local clone without a push, set `FORK_URL` to the clone and
+`FORK_REF` to the branch. The script builds only committed changes:
+
+```console
+$ FORK_URL=~/src/maliit-keyboard FORK_REF=master ./build4ubuntu.sh
+```
+
 License
 -------
 
