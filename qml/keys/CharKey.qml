@@ -348,10 +348,9 @@ Item {
                 panel.sendKey(keyToSend, action, __manualShift);
                 keySent(keyToSend);
             } else if (action == "backspace") {
-                // Send release from backspace if we're swiped out since
-                // backspace activates on press and deactivates on release
-                // to allow for repeated backspaces, unlike normal keys
-                // which activate on release.
+                // Send the release also when the touch swiped out: the press
+                // started the auto repeat of the editor, and the release stops
+                // it. The editor deletes on the release, not on the press.
                 event_handler.onKeyReleased(valueToSubmit, action);
                 keySent(valueToSubmit);
             }
