@@ -110,14 +110,16 @@ Item {
         source: "languages/Keyboard_emoji.qml"
     }
 
-    // Shown above the keys in the word-ribbon slot; Keyboard.qml reserves the space
+    // Shown above the keys in the word-ribbon slot; Keyboard.qml reserves the space.
+    // It stays when terminal mode is off, so that its toggle can turn the mode on again.
     readonly property real terminalStripHeight: terminalStrip.visible ? terminalStrip.height : 0
+    readonly property real terminalToggleWidth: terminalStrip.visible ? terminalStrip.exitWidth : 0
     onTerminalStripHeightChanged: fullScreenItem.reportKeyboardVisibleRect()
 
     TerminalStrip {
         id: terminalStrip
         objectName: "terminalStrip"
-        visible: Keyboard.terminalMode && panel.state !== "EMOJI" && !fullScreenItem.cursorSwipe
+        visible: panel.terminalModeSupported && panel.state !== "EMOJI" && !fullScreenItem.cursorSwipe
         anchors.bottom: parent.top
         anchors.left: parent.left
         anchors.right: parent.right

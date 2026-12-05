@@ -14,9 +14,13 @@
 
 import QtQuick 2.4
 
+import MaliitKeyboard 2.0
+
 // Terminal keys in the word-ribbon slot. Symbol keys type the first symbol;
 // a flick up or a long press types the second one.
-Row {
+// When terminal mode is off, only the dimmed toggle on the right stays and
+// the word ribbon fills the rest of the slot (see Keyboard.qml).
+Item {
     id: strip
 
     readonly property real exitWidth: panel.keyWidth * 0.6
@@ -24,40 +28,52 @@ Row {
     readonly property real fontSize: height * 0.55
     readonly property real rowMargin: height * 0.1
 
-    TerminalModeKey {
-        label: ">_"
-        width: strip.exitWidth; height: strip.height; visualHeight: strip.height
-        fontSize: strip.fontSize; rowMargin: strip.rowMargin
-    }
-    SequenceKey {
-        label: "Esc"
-        width: strip.keyWidth; height: strip.height; visualHeight: strip.height
-        fontSize: strip.fontSize; rowMargin: strip.rowMargin
-    }
-    InsertKey {
-        label: "Tab"; submitText: "\t"
-        width: strip.keyWidth; height: strip.height; visualHeight: strip.height
-        fontSize: strip.fontSize; rowMargin: strip.rowMargin
-    }
-    CtrlAltKey {
-        modifier: "alt"
-        width: strip.keyWidth; height: strip.height; visualHeight: strip.height
-        fontSize: strip.fontSize; rowMargin: strip.rowMargin
-    }
-    Repeater {
-        model: [["|", "&"], ["/", "\\"], ["-", "_"], ["~", "`"], ["\"", "'"],
-                ["$", "#"], ["*", "?"], ["=", "+"], [">", "<"]]
-        CharKey {
-            // Both symbols on the face: the corner hint is too small at this height
-            label: modelData[0] + " " + modelData[1]
-            shifted: label
-            valueToSubmit: modelData[0]
-            annotation: " "
-            extended: [modelData[1]]
-            extendedShifted: extended
-            skipAutoCaps: true
+    Row {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        visible: Keyboard.terminalMode
+
+        SequenceKey {
+            label: "Esc"
             width: strip.keyWidth; height: strip.height; visualHeight: strip.height
             fontSize: strip.fontSize; rowMargin: strip.rowMargin
         }
+        InsertKey {
+            label: "Tab"; submitText: "\t"
+            width: strip.keyWidth; height: strip.height; visualHeight: strip.height
+            fontSize: strip.fontSize; rowMargin: strip.rowMargin
+        }
+        CtrlAltKey {
+            modifier: "alt"
+            width: strip.keyWidth; height: strip.height; visualHeight: strip.height
+            fontSize: strip.fontSize; rowMargin: strip.rowMargin
+        }
+        Repeater {
+            model: [["|", "&"], ["/", "\\"], ["-", "_"], ["~", "`"], ["\"", "'"],
+                    ["$", "#"], ["*", "?"], ["=", "+"], [">", "<"]]
+            CharKey {
+                // Both symbols on the face: the corner hint is too small at this height
+                label: modelData[0] + " " + modelData[1]
+                shifted: label
+                valueToSubmit: modelData[0]
+                annotation: " "
+                extended: [modelData[1]]
+                extendedShifted: extended
+                skipAutoCaps: true
+                width: strip.keyWidth; height: strip.height; visualHeight: strip.height
+                fontSize: strip.fontSize; rowMargin: strip.rowMargin
+            }
+        }
+    }
+
+    // On the right, so that Esc is in the corner as on a hardware keyboard
+    TerminalModeKey {
+        objectName: "terminalModeToggle"
+        label: ">_"
+        anchors.right: parent.right
+        opacity: Keyboard.terminalMode ? 1 : 0.4
+        width: strip.exitWidth; height: strip.height; visualHeight: strip.height
+        fontSize: strip.fontSize; rowMargin: strip.rowMargin
     }
 }
