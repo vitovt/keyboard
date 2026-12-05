@@ -42,11 +42,16 @@ or reinstalling the package every time.
 Available Presets
 -----------------
 
-### `terminal-en`
+### `terminal-en` (legacy)
 
 Path in this repository:
 
 - `layout-overrides/terminal-en/en/`
+
+Legacy: `terminalmax-en` replaces this preset. `terminal-en` does not use
+the core terminal keys, so it has no terminal mode, no terminal strip and no
+`Alt`. It stays here only for users who still have it installed. Use
+`terminalmax-en` for new installations.
 
 This preset replaces the normal English layout with a terminal-oriented
 variant.
@@ -101,9 +106,11 @@ Features:
 - three pages: ABC, one-page `?123`, and `Fn` (F1 to F12, Home, End,
   PgUp, PgDn, Ins, Del, Paste)
 - terminal mode: the terminal strip replaces the word ribbon, and
-  suggestions, autocorrect, auto capitals and preedit are off
+  suggestions, autocorrect, auto capitals and preedit are off. The `>_` key
+  at the right end of the strip turns the mode off and on again
 - one-shot `Ctrl` and `Alt`; a double tap locks them
 - Ctrl/Alt and Shift with the arrow keys (word jump, text selection)
+- `Esc`, `Tab`, `Shift+Tab`, `^C`, `^D` and `^Z` on the `Fn` page
 - flick up on a key types its corner symbol; flick up on the bottom-left
   key opens `Fn`
 
