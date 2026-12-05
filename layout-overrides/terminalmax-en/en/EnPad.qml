@@ -5,7 +5,7 @@
  *  ABC                                  ?123 (one page)                 Fn
  *  q w e r t y u i o p                  1 2 3 4 5 6 7 8 9 0              F1 … F10
  *   a s d f g h j k l [ ↵ ]              - = [ ] \ ; ' / ` [ ↵ ]          F11 F12 Home End PgUp PgDn Ins Del Paste [ ↵ ]
- *  ⇧ Ctrl z x c v b n m ↑ ⌫             ! @ # $ % & * ( ) ↑ ⌫            ?123 Ctrl Alt Esc Tab >_ ^C ^D ^Z ↑ ⌫
+ *  ⇧ Ctrl z x c v b n m ↑ ⌫             ! @ # $ % & * ( ) ↑ ⌫            ?123 Ctrl Alt Esc Tab ⇧Tab ^C ^D ^Z ↑ ⌫
  *  ?123 🌐 , [ space ] . ← ↓ →          ABC 🌐 , [ space ] . ← ↓ →        ABC 🌐 , [ space ] . ← ↓ →
  *
  * Bottom-left key: tap = ?123 or ABC, flick up = Fn (from Fn: ?123).
@@ -264,7 +264,7 @@ KeyPad {
                 CtrlAltKey { modifier: "alt"; width: pad.u }
                 SequenceKey { label: "Esc"; width: pad.u }
                 InsertKey { label: "Tab"; submitText: "\t"; width: pad.u }
-                TerminalModeKey { width: pad.u }
+                SequenceKey { label: "⇧Tab"; sequence: "Shift+Tab"; width: pad.u }
                 InsertKey { label: "^C"; submitText: "\u0003"; width: pad.u }
                 InsertKey { label: "^D"; submitText: "\u0004"; width: pad.u }
                 InsertKey { label: "^Z"; submitText: "\u001a"; width: pad.u }

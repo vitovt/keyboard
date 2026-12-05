@@ -151,7 +151,7 @@ Item {
         function test_7_prose() {
             var loader = findChild(keypad, "characterKeyPadLoader");
             if (loader.item.page !== "FN") flick(loader.item.page === "ABC" ? "?123" : "ABC");
-            tap(">_ on");
+            tap(">_");
             verify(!Keyboard.terminalMode);
             // Only the dimmed toggle stays, so that one tap turns the mode on again
             var strip = findChild(keypad, "terminalStrip");
