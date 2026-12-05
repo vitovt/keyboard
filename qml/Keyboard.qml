@@ -42,6 +42,9 @@ Item {
     property bool landscape: width > height
     readonly property bool tablet: landscape ? width >= Device.gu(90) : height >= Device.gu(90)
 
+    // The word ribbon and the terminal strip share one slot above the keys
+    readonly property real topBarHeight: Math.max(wordRibbon.height, keypad.terminalStripHeight)
+
     property bool cursorSwipe: false
     property int prevSwipePositionX
     property int prevSwipePositionY
@@ -152,7 +155,8 @@ Item {
                              && !Keyboard.terminalMode
 
                     anchors.bottom: keyboardComp.top
-                    width: parent.width;
+                    // Leave the terminal mode toggle free
+                    width: parent.width - keypad.terminalToggleWidth
 
                     // Use a size proportional to the height of keyboard keys
                     height: visible ? keypad.keyHeight * 0.5 : 0
@@ -171,8 +175,8 @@ Item {
                     width: parent.width
                     height: 1
                     color: "#888888"
-                    anchors.bottom: wordRibbon.visible ? wordRibbon.top : keyboardComp.top
-                    anchors.bottomMargin: keypad.terminalStripHeight
+                    anchors.bottom: keyboardComp.top
+                    anchors.bottomMargin: fullScreenItem.topBarHeight
                 }
 
                 Item {
@@ -444,10 +448,9 @@ Item {
     function reportKeyboardVisibleRect() {
 
         var vx = 0;
-        var topBarHeight = wordRibbon.height + keypad.terminalStripHeight;
-        var vy = keyboardComp.y - topBarHeight;
+        var vy = keyboardComp.y - fullScreenItem.topBarHeight;
         var vwidth = keyboardSurface.width;
-        var vheight = keyboardComp.height + topBarHeight;
+        var vheight = keyboardComp.height + fullScreenItem.topBarHeight;
 
         var obj = mapFromItem(keyboardSurface, vx, vy, vwidth, vheight);
         // Report visible height of the keyboard to support anchorToKeyboard

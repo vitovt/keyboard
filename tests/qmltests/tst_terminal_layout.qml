@@ -80,6 +80,10 @@ Item {
             compare(strip.height, Math.round(keypad.keyHeight * 0.5));
             compare(keypad.terminalStripHeight, strip.height);
             verify(strip.y < 0, "strip is above the keys");
+            compare(key("Esc").mapToItem(strip, 0, 0).x, 0);
+            var toggle = findChild(strip, "terminalModeToggle");
+            compare(toggle.x + toggle.width, strip.width);
+            compare(keypad.terminalToggleWidth, toggle.width);
             compare(keypad.keyHeight, keypad.height / 4);
         }
         function test_2_typing() {
@@ -143,8 +147,18 @@ Item {
             if (loader.item.page !== "FN") flick(loader.item.page === "ABC" ? "?123" : "ABC");
             tap(">_ on");
             verify(!Keyboard.terminalMode);
-            verify(!findChild(keypad, "terminalStrip").visible);
-            compare(keypad.terminalStripHeight, 0);
+            // Only the dimmed toggle stays, so that one tap turns the mode on again
+            var strip = findChild(keypad, "terminalStrip");
+            verify(strip.visible);
+            compare(keypad.terminalStripHeight, strip.height);
+            verify(keys(strip).length === 1, "only the toggle is shown");
+            verify(key(">_").opacity < 1);
+            tap(">_");
+            verify(Keyboard.terminalMode);
+            compare(key(">_").opacity, 1);
+            verify(keys(strip).length > 1, "terminal keys are back");
+            tap(">_");
+            verify(!Keyboard.terminalMode);
             tap("F5");
             compare(take(), "F5|keysequence");
             tap("ABC");

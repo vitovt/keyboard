@@ -33,11 +33,13 @@ q w e r t y u i o p                  1 2 3 4 5 6 7 8 9 0              F1 … F10
 
 ## Terminal mode
 
-- On (default for text fields): the strip `>_ Esc Tab Alt | / - ~ " $ * = >` replaces
+- On (default for text fields): the strip `Esc Tab Alt | / - ~ " $ * = > >_` replaces
   the word ribbon, at half the key height. Suggestions, autocorrect, auto capitals,
   double-space full stop and preedit are off. Flick up or long-press a strip symbol for
   its second symbol.
-- Off: tap `>_` in the strip, or Fn → `>_ on`. On again: Fn → `>_ off`.
+- Off: tap `>_` in the strip, or Fn → `>_ on`. The dimmed `>_` stays at the right end of
+  the word ribbon, also when suggestions are off. On again: tap the dimmed `>_`, or
+  Fn → `>_ off`.
 - The choice stays when you switch languages. It resets when the keyboard restarts.
 - URL and e-mail fields do not use terminal mode.
 
