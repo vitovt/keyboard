@@ -76,6 +76,7 @@ keyboard hides, the physical keyboard goes straight to the app again.
 | 8 | Kate | real-key-events on. Ctrl, ← · double-tap ⇧, ← ←, tap ⇧ | word jump · two characters selected |
 | 9 | Konsole | type `i dont` | no suggestions, no underline, no `I don't` |
 | 10 | any | Fn → flick Paste | the Klipper history menu opens |
+| 11 | Kate | tap `>_` · tap the dimmed `>_` | mode off, suggestions next to `>_` · mode on |
 
 ## Test harness
 
