@@ -26,35 +26,79 @@ aggregates the parts that are practical to keep together in one tree.
 Changes Relative to Original `maliit/keyboard`
 ----------------------------------------------
 
-Compared with upstream `maliit/keyboard`, this fork currently adds:
+Version 2.4.0 is the first release of this fork. It continues from upstream
+2.3.1. The `master` branch builds the Qt 5 keyboard. The `dev-qt6-plasma`
+branch has the same features and adds the Qt 6 build for KDE neon.
+
+Compared with upstream `maliit/keyboard`, this fork adds:
+
+### Gestures and keys
+
+- a quick cursor swipe on the space key: move the finger at once (no hold),
+  and the cursor follows it in all four directions. Shift + swipe selects
+  text. Press and hold still opens the full cursor mode
+- swipe deletion on the backspace key: swipe to the left to select text left
+  of the cursor, and back to the right to make the selection smaller. The
+  release deletes the selection; with no selection, it deletes nothing. Not
+  in terminal mode
+- flick up on a key types its corner symbol at once, without the long-press
+  wait
+- English layout navigation arrows, with long-press `Home`, `End`, `PgUp` and
+  `PgDn` and hint labels on the arrow keys
+- one-shot `Ctrl` and `Alt` keys for layouts (a double tap locks them).
+  While `Ctrl` is on, the letter keys show what `Ctrl` + letter does. The
+  `terminalmax-en` override uses them; the built-in layouts do not
+- Shift + arrow selects text; the auto-capitals Shift does not
+
+### Terminal mode
+
+- a terminal mode for layouts that support it: the terminal strip
+  (`Esc Tab Alt | / - ~ " $ * = >`) replaces the word ribbon, and
+  suggestions, autocorrect, auto capitals, double-space full stop and preedit
+  are off. In terminal mode, `Ctrl` and `Alt` send control characters and
+  ESC prefixes
+- the `>_` key at the right end of the strip turns the mode off and on. When
+  the mode is off, the dimmed `>_` stays next to the word ribbon
+- the built-in layouts do not support terminal mode. Use the `terminalmax-en`
+  layout override, see [layout-overrides/README.md](layout-overrides/README.md)
+
+### KDE Plasma integration
+
+- live KDE Plasma color-scheme support: the keyboard follows the Colors
+  setting and updates without a restart
+- the desktop icon theme, and better key popup contrast
+- a `paste` key action for layouts; a flick up opens the Plasma clipboard
+  history (Klipper). The `terminalmax-en` override has a `Paste` key
+- an optional setting to send shortcuts as real key events, so that `Ctrl+C`,
+  `F5` and other shortcuts work in all applications. It needs a patched
+  maliit-framework, see
+  [terminalmax-en/en/README.md](layout-overrides/terminalmax-en/en/README.md)
+- a Plasma 6 system settings URL fix
+- key hover highlighting
+
+### Layouts
+
+- per-user layout overrides from `~/.config/maliit/layouts`
+- the missing `de-ch` keyboard layout variant
+- presets in `layout-overrides/`: `terminalmax-en` and `ukr-cyrextended`
+
+### Fixes
 
 - crash fixes for keyboard hide/show re-entrancy
 - a fix for the regression where the keyboard does not reappear after hiding
-- reduced VRAM usage while the keyboard is hidden
-- follow-up stability fixes for the hidden-keyboard VRAM work
-- more robust surrounding-text handling
-- tests for surrounding-text overflow protection
-- a small `UpdateNotifier` refactor related to surrounding-text robustness
-- a null check in the `visibleRectChanged` path
-- a fix for the `visibleRectChanged` lambda capture compilation issue
-- a fix for a typo that caused missing backspace and enter icons
+- reduced VRAM usage while the keyboard is hidden, with follow-up stability
+  fixes
+- more robust surrounding-text handling, with tests for overflow protection
+- the double-space full stop replaces the space in one step, so that no
+  space stays before the full stop. On Wayland, this needs the maliit-framework
+  patches in `packaging/neon/` on the `dev-qt6-plasma` branch, as the real key
+  events setting does
 - a fallback so the emoji keyboard still works when QML `LocalStorage` fails
-- key hover highlighting
-- a Plasma 6 system settings URL fix
-- live KDE Plasma color-scheme support: the standalone keyboard follows the
-  Colors setting and updates without a restart
-- the missing `de-ch` keyboard layout variant
-- English layout navigation arrows
-- long-press arrow extensions for `Home`, `End`, `PgUp`, and `PgDn`, with
-  hint labels on the arrow keys
-- a quick cursor swipe on the space key: move the finger at once (no hold),
-  and the cursor follows it in all four directions; Shift + swipe selects text.
-  Press and hold still opens the full cursor mode
-- swipe deletion on the backspace key: swipe to the left to select text left
-  of the cursor, back to the right to make the selection smaller; the release
-  deletes the selection, and with no selection it deletes nothing. Not in
-  terminal mode
-- per-user layout overrides from `~/.config/maliit/layouts`
+- a fix for a typo that caused missing backspace and enter icons
+- installed translation catalogs load correctly
+- smaller fixes: a null check in the `visibleRectChanged` path, a build fix
+  for its lambda capture, and an `UpdateNotifier` refactor
+- debug logging is quiet by default, see [Debug Logging](#debug-logging)
 
 Community Sources Incorporated
 ------------------------------
