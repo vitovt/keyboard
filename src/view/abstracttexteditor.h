@@ -168,7 +168,7 @@ private:
     virtual void sendPreeditString(const QString &preedit,
                                    Model::Text::PreeditFace face,
                                    const Replacement &replacement) = 0;
-    virtual void sendCommitString(const QString &commit) = 0;
+    virtual void sendCommitString(const QString &commit, int replaceBefore = 0) = 0;
     virtual void sendKeyEvent(const QKeyEvent &ev) = 0;
     virtual void invokeAction(const QString &action, const QKeySequence &sequence) = 0;
 
