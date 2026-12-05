@@ -45,7 +45,8 @@ Compared with upstream `maliit/keyboard`, this fork currently adds:
   Colors setting and updates without a restart
 - the missing `de-ch` keyboard layout variant
 - English layout navigation arrows
-- long-press arrow extensions for `Home`, `End`, `PgUp`, and `PgDown`
+- long-press arrow extensions for `Home`, `End`, `PgUp`, and `PgDn`, with
+  hint labels on the arrow keys
 - per-user layout overrides from `~/.config/maliit/layouts`
 
 Community Sources Incorporated
