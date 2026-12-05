@@ -1,0 +1,65 @@
+Description: Delete the right text when a commit or preedit replaces text
+ sendCommitString() and sendPreeditString() computed the
+ delete_surrounding_text range from the new string instead of the
+ surrounding text, and sent the offset before the cursor as a positive
+ number. So a replacement deleted nothing.
+ .
+ Compute the range from the surrounding text, in UTF-8 bytes from the
+ cursor, negative before the cursor. KWin sends the delete and the commit to
+ the app through text-input in this order, so the replacement is applied
+ together with the commit.
+Author: Vitovt
+Forwarded: no
+Last-Update: 2026-12-05
+
+--- a/connection/waylandinputmethodconnection.cpp
++++ b/connection/waylandinputmethodconnection.cpp
+@@ -62,4 +62,18 @@
+ }
+ 
++// delete_surrounding_text arguments for the characters [cursor + start, cursor + start + length)
++// of the surrounding text: UTF-8 bytes from the cursor, negative before it.
++QPair<int32_t, uint32_t> surroundingRange(const QString &surrounding, int cursor, int start, int length)
++{
++    const int size = surrounding.size();
++    cursor = qBound(0, cursor, size);
++    const int from = qBound(0, cursor + start, size);
++    const int to = qBound(from, cursor + start + length, size);
++    const int32_t index = from <= cursor
++        ? -int32_t(surrounding.mid(from, cursor - from).toUtf8().size())
++        : int32_t(surrounding.mid(cursor, from - cursor).toUtf8().size());
++    return qMakePair(index, uint32_t(surrounding.mid(from, to - from).toUtf8().size()));
++}
++
+ xkb_mod_mask_t modifiersFromQt(const Qt::KeyboardModifiers qt_mods)
+ {
+@@ -337,4 +351,14 @@
+                                                cursor_pos);
+ 
++    // The replaced range is in the surrounding text, see surroundingRange().
++    // The old code below computed it from the new string and is skipped.
++    if (replace_length > 0) {
++        const auto range = surroundingRange(widgetState().value(SurroundingTextAttribute).toString(),
++                                            widgetState().value(CursorPositionAttribute).toInt(),
++                                            replace_start, replace_length);
++        d->context()->delete_surrounding_text(range.first, range.second);
++        replace_length = 0;
++    }
++
+     if (replace_length > 0) {
+         int cursor = widgetState().value(CursorPositionAttribute).toInt();
+@@ -383,4 +407,14 @@
+     }
+ 
++    // The replaced range is in the surrounding text, see surroundingRange().
++    // The old code below computed it from the new string and is skipped.
++    if (replace_length > 0) {
++        const auto range = surroundingRange(widgetState().value(SurroundingTextAttribute).toString(),
++                                            widgetState().value(CursorPositionAttribute).toInt(),
++                                            replace_start, replace_length);
++        d->context()->delete_surrounding_text(range.first, range.second);
++        replace_length = 0;
++    }
++
+     if (replace_length > 0) {
+         int cursor = widgetState().value(CursorPositionAttribute).toInt();
