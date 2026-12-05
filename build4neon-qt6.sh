@@ -25,23 +25,19 @@ dsc="${source_name}_${source_version}-$revision.dsc"
 
 cd "$work"
 printf 'Build directory: %s\n' "$work"
-if [[ ! -d "$framework" ]]; then
-    for file in "$orig" "$debian" "$dsc"; do
-        curl --fail --location --silent --show-error --retry 2 -o "$file" "$pool/$file"
-    done
-    printf '%s  %s\n' \
-        bfc23919ac8b960243f85e8228ad7dfc28d557b52182a0b5a2a216a5c6a8057c "$orig" \
-        c733cb8cf7719449e57ee972935d559fda6fd12c236326a263855c0e3a20d6b4 "$debian" \
-        | sha256sum --check
-    dpkg-source -x "$dsc"
-fi
+for file in "$orig" "$debian" "$dsc"; do
+    [[ -f "$file" ]] || curl --fail --location --silent --show-error --retry 2 -o "$file" "$pool/$file"
+done
+printf '%s  %s\n' \
+    bfc23919ac8b960243f85e8228ad7dfc28d557b52182a0b5a2a216a5c6a8057c "$orig" \
+    c733cb8cf7719449e57ee972935d559fda6fd12c236326a263855c0e3a20d6b4 "$debian" \
+    | sha256sum --check
 
+# Extract a clean source on each run, so that each patch applies exactly once.
+rm -rf "$framework"
+dpkg-source -x "$dsc"
 for compat_patch in "$repo"/packaging/neon/*.patch; do
-    if patch --batch --forward --dry-run -d "$framework" -p1 < "$compat_patch" >/dev/null 2>&1; then
-        patch --batch --forward -d "$framework" -p1 < "$compat_patch"
-    else
-        patch --batch --forward --reverse --dry-run -d "$framework" -p1 < "$compat_patch"
-    fi
+    patch --batch --forward -d "$framework" -p1 < "$compat_patch"
 done
 
 qt_version=$(/usr/lib/qt6/bin/qtpaths --query QT_VERSION)
